@@ -22,6 +22,11 @@
     background-color: #102A23;
     color: #F8F6EF;
     overflow-x: hidden;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+  html[data-theme='light'] body {
+    background-color: #F8F6EF;
+    color: #202522;
   }
   ::-webkit-scrollbar {
     width: 6px;
@@ -29,10 +34,69 @@
   ::-webkit-scrollbar-track {
     background: #102A23;
   }
+  html[data-theme='light'] ::-webkit-scrollbar-track {
+    background: #EFECE3;
+  }
   ::-webkit-scrollbar-thumb {
     background: #C5A46D;
     border-radius: 3px;
   }
+}
+
+/* Light mode adaptations for shared surface & text tokens */
+html[data-theme='light'] .bg-deep-green {
+  background-color: #F6F3EA;
+}
+html[data-theme='light'] .bg-glass {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(23, 61, 50, 0.14);
+}
+html[data-theme='light'] .bg-glass-dark {
+  background: rgba(248, 246, 239, 0.92);
+  border-color: rgba(23, 61, 50, 0.14);
+}
+html[data-theme='light'] .text-ivory {
+  color: #1A2420;
+}
+html[data-theme='light'] .text-ivory\/90,
+html[data-theme='light'] .text-ivory\/80,
+html[data-theme='light'] .text-ivory\/75,
+html[data-theme='light'] .text-ivory\/70 {
+  color: rgba(26, 36, 32, 0.82);
+}
+html[data-theme='light'] .text-ivory\/60,
+html[data-theme='light'] .text-ivory\/55,
+html[data-theme='light'] .text-ivory\/50,
+html[data-theme='light'] .text-ivory\/40 {
+  color: rgba(26, 36, 32, 0.62);
+}
+html[data-theme='light'] .text-gradient {
+  background: linear-gradient(135deg, #9C7B41, #173D32);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+html[data-theme='light'] .bg-white\/5 {
+  background-color: rgba(23, 61, 50, 0.05);
+}
+html[data-theme='light'] .bg-white\/10 {
+  background-color: rgba(23, 61, 50, 0.09);
+}
+
+/* Keep dark-surface sections dark even in light mode */
+html[data-theme='light'] .force-dark,
+html[data-theme='light'] .force-dark .text-ivory {
+  color: #F8F6EF;
+}
+html[data-theme='light'] .force-dark .text-ivory\/80,
+html[data-theme='light'] .force-dark .text-ivory\/75,
+html[data-theme='light'] .force-dark .text-ivory\/70 {
+  color: rgba(248, 246, 239, 0.8);
+}
+html[data-theme='light'] .force-dark .text-ivory\/60,
+html[data-theme='light'] .force-dark .text-ivory\/55,
+html[data-theme='light'] .force-dark .text-ivory\/50 {
+  color: rgba(248, 246, 239, 0.6);
 }
 
 @keyframes marquee-scroll {

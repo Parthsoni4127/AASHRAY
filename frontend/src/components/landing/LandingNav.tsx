@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { Menu, X, ArrowUpRight, Sun, Moon } from 'lucide-react'
+import { useTheme } from '../../context/ThemeContext'
 
 const navLinks = [
   { label: '01 Walkthrough', href: '#hero' },
@@ -14,6 +15,7 @@ const navLinks = [
 export default function LandingNav() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const { theme, toggleTheme } = useTheme()
 
   useEffect(() => {
     const handler = () => setIsScrolled(window.scrollY > 40)
@@ -35,8 +37,8 @@ export default function LandingNav() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b ${
           isScrolled
-            ? 'bg-deep-green/88 backdrop-blur-xl border-champagne/20 py-3.5'
-            : 'bg-gradient-to-b from-black/55 to-transparent border-white/15 py-5'
+            ? 'bg-glass-dark backdrop-blur-xl border-champagne/20 py-3.5'
+            : 'force-dark bg-gradient-to-b from-black/55 to-transparent border-white/15 py-5'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
@@ -65,7 +67,16 @@ export default function LandingNav() {
           </div>
 
           {/* Right Auth & Pill CTA */}
-          <div className="hidden md:flex items-center gap-5">
+          <div className="hidden md:flex items-center gap-4">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-full border border-ivory/25 text-ivory/85 hover:text-champagne hover:border-champagne transition-colors cursor-pointer"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+            >
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
             <Link
               to="/signin"
               className="text-[11px] uppercase tracking-[0.2em] text-ivory/80 hover:text-ivory transition-colors font-medium"
@@ -85,14 +96,24 @@ export default function LandingNav() {
           </div>
 
           {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden text-ivory p-1"
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="md:hidden flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-full border border-ivory/25 text-ivory/85 hover:text-champagne transition-colors"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="text-ivory p-1"
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </motion.nav>
 

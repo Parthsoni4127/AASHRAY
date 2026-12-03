@@ -17,7 +17,7 @@ export default function LandingFooter() {
   }
 
   return (
-    <footer className="bg-[#0B1411] text-ivory border-t border-champagne/15 pt-16 pb-8 overflow-hidden">
+    <footer className="force-dark bg-[#0B1411] text-ivory border-t border-champagne/15 pt-16 pb-10 overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Top Metadata + Links Bar */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-12 border-b border-white/10">
@@ -51,9 +51,9 @@ export default function LandingFooter() {
           <p className="shrink-0">© 2026 AASHRAY. All rights reserved.</p>
         </div>
 
-        {/* Monumental Edge-to-Edge Wordmark (inspired by video ending) */}
+        {/* Monumental Edge-to-Edge Wordmark (balanced scale) */}
         <div className="pt-4 sm:pt-8 select-none overflow-hidden">
-          <div className="font-display font-extrabold uppercase text-center text-ivory/95 leading-[0.82] tracking-[-0.04em] text-[15.5vw] lg:text-[14.8vw] whitespace-nowrap">
+          <div className="font-display font-extrabold uppercase text-center text-ivory/95 leading-[0.9] tracking-[0.08em] text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] whitespace-nowrap">
             AASHRAY
           </div>
         </div>

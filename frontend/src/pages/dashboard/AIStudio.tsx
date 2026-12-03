@@ -1,7 +1,15 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, lazy, Suspense } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDropzone } from 'react-dropzone'
-import { Wand2, Upload, X, Sparkles, Image, ChevronDown, CheckCircle } from 'lucide-react'
+import { Wand2, Upload, X, Sparkles, Image, ChevronDown, CheckCircle, Box, ArrowRight } from 'lucide-react'
+import {
+  analyzePhotoForHome3D,
+  saveGeneratedHome3D,
+  type Home3DCustomization,
+} from '../../services/home3dService'
+
+const ThreeDViewer = lazy(() => import('../../components/three/ThreeDViewer'))
 
 const DESIGN_STYLES = [
   'Modern', 'Minimalist', 'Luxury', 'Contemporary',
@@ -21,6 +29,8 @@ interface UploadedFile {
 interface DesignResult {
   recommendations: string
   generated?: boolean
+  home3d?: Home3DCustomization
+  sampledHex?: string
 }
 
 export default function AIStudio() {
@@ -64,6 +74,18 @@ export default function AIStudio() {
     setLoading(true)
     setStep('result')
 
+    // Analyze uploaded photo (if provided) to configure an interactive 3D home layout
+    const primaryImage = files.find((f) => f.file.type.startsWith('image/'))
+    const analyzed3D = await analyzePhotoForHome3D({
+      imageUrl: primaryImage?.preview,
+      fileName: primaryImage?.file.name || files[0]?.file.name || 'Custom Brief',
+      style: selectedStyles[0] || 'Modern',
+      roomType: roomType || 'Living Room',
+      propertyType: propertyType || 'Villa',
+      dimensions,
+    })
+    saveGeneratedHome3D(analyzed3D.config)
+
     try {
       const apiUrl = import.meta.env.VITE_API_URL || ''
       const response = await fetch(`${apiUrl}/api/v1/projects/ai-analyze`, {
@@ -80,15 +102,21 @@ export default function AIStudio() {
 
       if (response.ok) {
         const data = await response.json()
-        setResult(data)
+        setResult({
+          ...data,
+          home3d: analyzed3D.config,
+          sampledHex: analyzed3D.sampledHex,
+        })
       } else {
         throw new Error('API unavailable')
       }
     } catch {
-      // Backend not running — show demo result
+      // Backend not running — show demo result + photo-derived 3D concept
       setResult({
         recommendations: generateDemoRecommendations(description, selectedStyles, roomType),
         generated: false,
+        home3d: analyzed3D.config,
+        sampledHex: analyzed3D.sampledHex,
       })
     } finally {
       setLoading(false)
@@ -325,6 +353,47 @@ export default function AIStudio() {
                   <div className="p-4 bg-champagne/10 border border-champagne/20 rounded-xl">
                     <p className="text-champagne text-sm font-medium mb-1">🔧 Backend not connected</p>
                     <p className="text-ivory/60 text-xs">Start the FastAPI backend and add your GEMINI_API_KEY for real AI recommendations.</p>
+                  </div>
+                )}
+
+                {result.home3d && (
+                  <div className="bg-glass border border-champagne/20 rounded-2xl p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-lg font-bold text-ivory flex items-center gap-2">
+                          <Box size={19} className="text-champagne" />
+                          Interactive 3D Home Concept (Generated from Your Input)
+                        </h3>
+                        <p className="text-xs text-ivory/60 mt-1">
+                          {result.home3d.photoSummary}. Press &ldquo;Open Main Door · Video Tour&rdquo;, switch between Bedroom/Kitchen, or customize curtains, bedsheets &amp; TV panel below.
+                        </p>
+                      </div>
+                      <Link
+                        to="/dashboard/viewer"
+                        className="inline-flex items-center gap-1.5 bg-champagne text-deep-green text-xs font-semibold px-4 py-2 rounded-full hover:bg-champagne/90 transition-colors shrink-0 self-start sm:self-auto"
+                      >
+                        Full 3D Studio
+                        <ArrowRight size={13} />
+                      </Link>
+                    </div>
+
+                    <Suspense
+                      fallback={
+                        <div className="h-80 rounded-2xl bg-deep-green/70 flex items-center justify-center text-ivory/60 text-sm">
+                          Building your 3D home layout...
+                        </div>
+                      }
+                    >
+                      <ThreeDViewer
+                        initialConfig={result.home3d}
+                        showCustomizer
+                        onConfigChange={(next) => saveGeneratedHome3D(next)}
+                      />
+                    </Suspense>
+
+                    <p className="text-[11px] text-ivory/45">
+                      Note: This parametric 3D model is configured from your uploaded photo palette &amp; design brief. Exact millimeter photogrammetry from raw photos requires dedicated multi-angle 3D scanning.
+                    </p>
                   </div>
                 )}
 

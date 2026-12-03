@@ -1,21 +1,19 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { User, Shield, Save, Bell, Palette, LogOut, Check } from 'lucide-react'
+import { User, Shield, Save, Bell, Palette, LogOut, Check, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useTheme, type AppTheme } from '../../context/ThemeContext'
 
-type Theme = 'default' | 'midnight' | 'warm'
-
-const THEMES: { id: Theme; label: string; desc: string; swatch: string }[] = [
-  { id: 'default', label: 'Forest Green', desc: 'Default AASHRAY theme', swatch: '#173D32' },
-  { id: 'midnight', label: 'Midnight Blue', desc: 'Deep navy tones', swatch: '#1a1f3c' },
-  { id: 'warm', label: 'Warm Earth', desc: 'Terracotta & sand', swatch: '#3d2317' },
+const THEMES: { id: AppTheme; label: string; desc: string; swatch: string }[] = [
+  { id: 'dark', label: 'Dark Mode', desc: 'Deep Forest Green & Gold', swatch: '#173D32' },
+  { id: 'light', label: 'Light Mode', desc: 'Warm Architectural Ivory', swatch: '#F8F6EF' },
 ]
 
 export default function Settings() {
   const { user, isConfigured, signOut } = useAuth()
+  const { theme: activeTheme, setTheme } = useTheme()
   const [fullName, setFullName] = useState(user?.full_name || '')
   const [saved, setSaved] = useState(false)
-  const [activeTheme] = useState<Theme>('default')
   const [notifications, setNotifications] = useState({
     designUpdates: true,
     weeklyInsights: false,
@@ -89,26 +87,30 @@ export default function Settings() {
       {/* Theme Section */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="bg-glass border border-champagne/10 rounded-2xl p-6">
         <h2 className="text-lg font-semibold text-ivory flex items-center gap-2 mb-4">
-          <Palette size={18} className="text-champagne" /> Theme
+          <Palette size={18} className="text-champagne" /> Appearance (Dark / Light Mode)
         </h2>
-        <div className="grid grid-cols-3 gap-3">
-          {THEMES.map(theme => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {THEMES.map((t) => (
             <button
-              key={theme.id}
-              className={`p-3 rounded-xl border text-left transition-all ${
-                activeTheme === theme.id
+              key={t.id}
+              type="button"
+              onClick={() => setTheme(t.id)}
+              className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                activeTheme === t.id
                   ? 'border-champagne bg-champagne/10'
-                  : 'border-champagne/10 hover:border-champagne/20 bg-white/5'
+                  : 'border-champagne/10 hover:border-champagne/25 bg-white/5'
               }`}
             >
-              <div className="w-8 h-8 rounded-lg mb-2 border border-white/10" style={{ backgroundColor: theme.swatch }} />
-              <div className="text-xs font-medium text-ivory">{theme.label}</div>
-              <div className="text-xs text-ivory/40 mt-0.5">{theme.desc}</div>
-              {activeTheme === theme.id && <div className="text-xs text-champagne mt-1">✓ Active</div>}
+              <div className="flex items-center justify-between mb-2">
+                <div className="w-8 h-8 rounded-lg border border-champagne/20" style={{ backgroundColor: t.swatch }} />
+                {t.id === 'dark' ? <Moon size={16} className="text-champagne" /> : <Sun size={16} className="text-champagne" />}
+              </div>
+              <div className="text-sm font-medium text-ivory">{t.label}</div>
+              <div className="text-xs text-ivory/50 mt-0.5">{t.desc}</div>
+              {activeTheme === t.id && <div className="text-xs text-champagne font-semibold mt-1.5">✓ Active</div>}
             </button>
           ))}
         </div>
-        <p className="text-xs text-ivory/30 mt-3">Additional themes coming soon.</p>
       </motion.div>
 
       {/* Notifications Section */}

@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 
 export default function CTASection() {
   return (
-    <section className="relative py-24 sm:py-32 lg:py-40 overflow-hidden bg-gradient-to-b from-deep-green via-[#16362D] to-[#0B1714] border-t border-champagne/15">
+    <section className="force-dark relative py-24 sm:py-32 lg:py-40 overflow-hidden bg-gradient-to-b from-deep-green via-[#16362D] to-[#0B1714] border-t border-champagne/15">
       <div className="absolute inset-0 opacity-20 pointer-events-none">
         <div className="absolute -top-24 left-1/4 w-[32rem] h-[32rem] bg-champagne rounded-full blur-[140px]" />
         <div className="absolute -bottom-24 right-1/4 w-[28rem] h-[28rem] bg-forest-green rounded-full blur-[140px]" />

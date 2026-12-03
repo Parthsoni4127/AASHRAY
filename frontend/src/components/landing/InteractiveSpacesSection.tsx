@@ -177,7 +177,7 @@ export default function InteractiveSpacesSection() {
       </div>
 
       {/* Full-Bleed Dark Dusk Showcase Band (inspired by PENTHOUSE / DARK WOOD, PALE STONE frame) */}
-      <div className="relative min-h-[540px] flex items-end overflow-hidden bg-[#0E1714]">
+      <div className="force-dark relative min-h-[540px] flex items-end overflow-hidden bg-[#0E1714]">
         <img
           src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1920&q=85"
           alt="Dark wood pale stone interior"

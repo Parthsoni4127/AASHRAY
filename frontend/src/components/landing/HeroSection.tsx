@@ -121,7 +121,7 @@ export default function HeroSection() {
   }
 
   return (
-    <section id="hero" ref={containerRef} className="relative h-[420vh] bg-[#0B1714]">
+    <section id="hero" ref={containerRef} className="force-dark relative h-[420vh] bg-[#0B1714]">
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* Stacked Architectural Crossfade + Zoom Layers */}
         {CHAPTERS.map((chapter, idx) => (
@@ -178,22 +178,22 @@ export default function HeroSection() {
           {/* Center Monumental "AASHRAY" Display Font */}
           <div className="max-w-[1440px] mx-auto w-full text-center my-auto py-4">
             <motion.div
-              initial={{ opacity: 0, y: 40, letterSpacing: '0.08em' }}
-              animate={{ opacity: 1, y: 0, letterSpacing: '-0.03em' }}
-              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 32, letterSpacing: '0.14em' }}
+              animate={{ opacity: 1, y: 0, letterSpacing: '0.08em' }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               className="relative"
             >
-              <h1 className="font-display font-extrabold uppercase text-ivory/95 leading-[0.85] text-[15vw] sm:text-[14.2vw] xl:text-[13.2rem] tracking-[-0.03em] drop-shadow-[0_18px_48px_rgba(0,0,0,0.45)] select-none">
+              <h1 className="font-display font-extrabold uppercase text-ivory/95 leading-[0.92] text-5xl sm:text-7xl md:text-8xl lg:text-[6.75rem] xl:text-[7.5rem] tracking-[0.08em] drop-shadow-[0_14px_38px_rgba(0,0,0,0.45)] select-none">
                 AASHRAY
               </h1>
-              <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 px-1 sm:px-3">
-                <p className="font-editorial italic text-2xl sm:text-4xl text-champagne tracking-wide">
+              <div className="mt-4 sm:mt-5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6 px-2">
+                <p className="font-editorial italic text-2xl sm:text-3xl lg:text-4xl text-champagne tracking-wide">
                   Your Space. Your Style. Your Dream Home.
                 </p>
-                <span className="text-[11px] uppercase tracking-[0.26em] text-ivory/60 font-medium">
-                  Scroll to step inside
-                </span>
               </div>
+              <p className="text-[11px] uppercase tracking-[0.26em] text-ivory/65 font-medium mt-3">
+                Scroll down to watch the 3D concrete truck &amp; step inside
+              </p>
             </motion.div>
           </div>
 

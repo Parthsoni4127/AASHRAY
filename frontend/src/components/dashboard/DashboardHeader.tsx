@@ -1,5 +1,6 @@
-import { Menu, Bell, Search, User, LogOut, ChevronDown } from 'lucide-react'
+import { Menu, Bell, Search, User, LogOut, ChevronDown, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useTheme } from '../../context/ThemeContext'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -10,6 +11,7 @@ interface Props {
 
 export default function DashboardHeader({ onMobileMenuClick }: Props) {
   const { user, signOut, isConfigured } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const [dropdownOpen, setDropdownOpen] = useState(false)
 
   return (
@@ -28,7 +30,17 @@ export default function DashboardHeader({ onMobileMenuClick }: Props) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-champagne/15 text-ivory/75 hover:text-champagne transition-colors cursor-pointer"
+          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        >
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+
         <button className="text-ivory/60 hover:text-ivory relative">
           <Bell size={20} />
           <span className="absolute -top-1 -right-1 w-2 h-2 bg-champagne rounded-full" />
