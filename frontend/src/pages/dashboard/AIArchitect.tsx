@@ -1,56 +1,80 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Bot, Send, Trash2, Sparkles, MessageCircle } from 'lucide-react'
+import {
+  Send,
+  Trash2,
+  MessageCircle,
+  Mic,
+  MicOff,
+  Globe,
+  Volume2,
+  VolumeX,
+  CheckCircle2,
+} from 'lucide-react'
+import { useTheme } from '../../context/ThemeContext'
+import {
+  ASSISTANT_LANGUAGES,
+  processAssistantInput,
+  speakText,
+  stopSpeaking,
+} from '../../services/voiceAssistantService'
 
 interface Message {
   id: string
   role: 'user' | 'assistant'
   content: string
+  actionTaken?: string
   timestamp: Date
 }
 
-const SUGGESTED_QUESTIONS = [
-  'What design style suits a small apartment?',
-  'How do I choose the right flooring?',
-  'Tips for maximizing natural light indoors',
-  'What is the best kitchen layout for cooking?',
-  'How to make a bedroom feel more luxurious?',
-  'Vastu tips for a new home main entrance',
-]
-
-const DEMO_RESPONSES: Record<string, string> = {
-  default: `I'm **Aashray AI Architect** — your personal design expert! 🏠
-
-I can help you with:
-- **Interior design** for every room (living, bedroom, kitchen, bathroom)
-- **Exterior architecture** — facades, landscaping, lighting
-- **Space planning** and furniture arrangement
-- **Material selection** — flooring, walls, fabrics, finishes
-- **Color palette** creation for any style
-- **Vastu Shastra** guidance for harmonious living
-- **Garden & balcony** design ideas
-
-Connect the backend with your **GEMINI_API_KEY** for real AI-powered responses. For now, ask me anything and I'll provide helpful architectural guidance!
-
-What would you like to design or improve today?`,
+interface SpeechRecognitionInstance {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((event: { results: { length: number; [index: number]: { isFinal: boolean; [index: number]: { transcript: string } } } }) => void) | null
+  onerror: ((event: { error: string }) => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
 }
 
+const SUGGESTED_QUESTIONS = [
+  'Open 3D Home Tour',
+  'Bedroom ke curtains aur door kholo',
+  'Kitchen animation dikhao',
+  'TV panel marble karo & bedsheet gold karo',
+  'Vastu tips for a new home main entrance',
+  'How do I choose the right flooring?',
+]
+
 export default function AIArchitect() {
+  const navigate = useNavigate()
+  const { setTheme } = useTheme()
+
+  const [languageCode, setLanguageCode] = useState('hi-IN')
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true)
+  const [listening, setListening] = useState(false)
+  const [liveTranscript, setLiveTranscript] = useState('')
+  const [micError, setMicError] = useState('')
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
       role: 'assistant',
-      content: DEMO_RESPONSES.default,
+      content: ASSISTANT_LANGUAGES[0].greeting,
       timestamp: new Date(),
     },
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [sessionId] = useState(() => `session-${Math.random().toString(36).slice(2)}`)
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+
+  const currentLang = ASSISTANT_LANGUAGES.find((l) => l.code === languageCode) || ASSISTANT_LANGUAGES[0]
 
   const sendMessage = async (text?: string) => {
-    const content = text || input.trim()
-    if (!content) return
+    const content = (text ?? input).trim()
+    if (!content || loading) return
 
     const userMsg: Message = {
       id: Date.now().toString(),
@@ -59,44 +83,98 @@ export default function AIArchitect() {
       timestamp: new Date(),
     }
 
-    setMessages(prev => [...prev, userMsg])
-    setInput('')
+    setMessages((prev) => [...prev, userMsg])
+    if (!text) setInput('')
     setLoading(true)
 
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || ''
-      const res = await fetch(`${apiUrl}/api/v1/chat/message`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: sessionId, content }),
-      })
-      if (!res.ok) throw new Error('API unavailable')
-      const data = await res.json()
-      setMessages(prev => [...prev, {
+    const result = await processAssistantInput(content, {
+      navigate,
+      setTheme,
+      languageCode,
+      sessionId,
+    })
+
+    setMessages((prev) => [
+      ...prev,
+      {
         id: Date.now().toString() + 'a',
         role: 'assistant',
-        content: data.message,
+        content: result.text,
+        actionTaken: result.actionTaken,
         timestamp: new Date(),
-      }])
-    } catch {
-      // Demo mode response
-      const demoReply = generateDemoReply(content)
-      setTimeout(() => {
-        setMessages(prev => [...prev, {
-          id: Date.now().toString() + 'a',
-          role: 'assistant',
-          content: demoReply,
-          timestamp: new Date(),
-        }])
-        setLoading(false)
-      }, 1200)
+      },
+    ])
+    setLoading(false)
+
+    if (voiceReplyEnabled) {
+      speakText(result.text, languageCode)
+    }
+  }
+
+  const toggleVoiceMic = () => {
+    setMicError('')
+    if (listening) {
+      recognitionRef.current?.stop()
+      setListening(false)
       return
     }
-    setLoading(false)
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionInstance
+      webkitSpeechRecognition?: new () => SpeechRecognitionInstance
+    }
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition
+    if (!SpeechRec) {
+      setMicError('Voice recognition requires Chrome or Edge browser.')
+      return
+    }
+
+    stopSpeaking()
+    const recognition = new SpeechRec()
+    recognition.lang = languageCode
+    recognition.continuous = false
+    recognition.interimResults = true
+    recognitionRef.current = recognition
+
+    let finalTranscript = ''
+
+    recognition.onresult = (event) => {
+      let interim = ''
+      for (let i = 0; i < event.results.length; i++) {
+        const res = event.results[i]
+        const transcript = res[0]?.transcript || ''
+        if (res.isFinal) finalTranscript += transcript + ' '
+        else interim += transcript
+      }
+      setLiveTranscript((finalTranscript + interim).trim())
+    }
+
+    recognition.onerror = (err) => {
+      setListening(false)
+      setLiveTranscript('')
+      if (err.error === 'not-allowed') setMicError('Microphone access denied.')
+      else if (err.error !== 'no-speech') setMicError(`Voice error: ${err.error}`)
+    }
+
+    recognition.onend = () => {
+      setListening(false)
+      const spoken = finalTranscript.trim()
+      setLiveTranscript('')
+      if (spoken) void sendMessage(spoken)
+    }
+
+    try {
+      setListening(true)
+      recognition.start()
+    } catch {
+      setListening(false)
+      setMicError('Unable to start microphone.')
+    }
   }
 
   const clearChat = () => {
-    setMessages([{ id: '1', role: 'assistant', content: DEMO_RESPONSES.default, timestamp: new Date() }])
+    stopSpeaking()
+    setMessages([{ id: '1', role: 'assistant', content: currentLang.greeting, timestamp: new Date() }])
   }
 
   const formatContent = (content: string) => {
@@ -111,7 +189,7 @@ export default function AIArchitect() {
         const parts = line.split(/\*\*(.*?)\*\*/g)
         return (
           <p key={i} className="mb-2">
-            {parts.map((p, j) => j % 2 === 1 ? <strong key={j} className="text-champagne font-semibold">{p}</strong> : p)}
+            {parts.map((p, j) => (j % 2 === 1 ? <strong key={j} className="text-champagne font-semibold">{p}</strong> : p))}
           </p>
         )
       }
@@ -122,17 +200,78 @@ export default function AIArchitect() {
 
   return (
     <div className="max-w-4xl mx-auto flex flex-col h-[calc(100vh-10rem)]">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6 shrink-0">
-        <div>
-          <h1 className="text-3xl font-bold text-ivory flex items-center gap-3">
-            <Bot className="text-champagne" size={32} />
-            AI Architect
-          </h1>
-          <p className="text-ivory/60 mt-1">Your personal AI-powered architecture & design assistant</p>
+      {/* Header with Animated Architect Mascot & Language Controls */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 shrink-0"
+      >
+        <div className="flex items-center gap-4">
+          <motion.div
+            animate={listening || loading ? { scale: [1, 1.07, 1], rotate: [-2, 2, -2] } : { y: [0, -4, 0] }}
+            transition={{ duration: listening ? 0.9 : 2.6, repeat: Infinity }}
+            className={`w-14 h-14 rounded-full overflow-hidden bg-ivory border-2 shrink-0 ${
+              listening ? 'border-red-400 ring-4 ring-red-400/25' : 'border-champagne'
+            }`}
+          >
+            <img
+              src="/architect-mascot.jpg"
+              alt="Aashray AI Architect"
+              className="w-full h-full object-cover object-top scale-110"
+            />
+          </motion.div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-ivory">AI Architect · Voice &amp; Chat</h1>
+            <p className="text-ivory/60 text-sm mt-0.5">Speak or type in any language to design &amp; control 3D rooms</p>
+          </div>
         </div>
-        <button onClick={clearChat} className="flex items-center gap-2 text-sm text-ivory/50 hover:text-ivory border border-champagne/15 hover:border-champagne/30 px-4 py-2 rounded-full transition-colors">
-          <Trash2 size={14} /> Clear Chat
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 bg-glass border border-champagne/20 rounded-full px-3 py-1.5">
+            <Globe size={14} className="text-champagne" />
+            <select
+              value={languageCode}
+              onChange={(e) => {
+                setLanguageCode(e.target.value)
+                const langObj = ASSISTANT_LANGUAGES.find((l) => l.code === e.target.value)
+                if (langObj) {
+                  setMessages((prev) => [
+                    ...prev,
+                    { id: `${Date.now()}-l`, role: 'assistant', content: langObj.greeting, timestamp: new Date() },
+                  ])
+                }
+              }}
+              className="bg-transparent text-xs text-ivory focus:outline-none cursor-pointer"
+              aria-label="Select assistant language"
+            >
+              {ASSISTANT_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code} className="bg-deep-green text-ivory">
+                  {l.nativeName} — {l.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (voiceReplyEnabled) stopSpeaking()
+              setVoiceReplyEnabled((v) => !v)
+            }}
+            className="p-2 text-ivory/70 hover:text-champagne border border-champagne/20 rounded-full transition-colors cursor-pointer"
+            title={voiceReplyEnabled ? 'Mute voice replies' : 'Enable voice replies'}
+          >
+            {voiceReplyEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
+
+          <button
+            type="button"
+            onClick={clearChat}
+            className="flex items-center gap-1.5 text-xs text-ivory/60 hover:text-ivory border border-champagne/15 hover:border-champagne/30 px-3.5 py-2 rounded-full transition-colors cursor-pointer"
+          >
+            <Trash2 size={13} /> Clear
+          </button>
+        </div>
       </motion.div>
 
       {/* Chat Area */}
@@ -142,17 +281,36 @@ export default function AIArchitect() {
             key={msg.id}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
+            transition={{ delay: Math.min(i * 0.03, 0.2) }}
             className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
           >
-            <div className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${msg.role === 'assistant' ? 'bg-champagne/20' : 'bg-forest-green'}`}>
-              {msg.role === 'assistant' ? <Sparkles size={16} className="text-champagne" /> : <MessageCircle size={16} className="text-ivory" />}
-            </div>
-            <div className={`max-w-[80%] rounded-2xl px-5 py-4 text-sm leading-relaxed ${
-              msg.role === 'assistant'
-                ? 'bg-glass border border-champagne/10 text-ivory/85 rounded-tl-sm'
-                : 'bg-champagne/15 border border-champagne/20 text-ivory rounded-tr-sm'
-            }`}>
+            {msg.role === 'assistant' ? (
+              <div className="w-9 h-9 rounded-full overflow-hidden bg-ivory border border-champagne shrink-0">
+                <img
+                  src="/architect-mascot.jpg"
+                  alt="Mascot"
+                  className="w-full h-full object-cover object-top scale-110"
+                />
+              </div>
+            ) : (
+              <div className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center bg-forest-green border border-champagne/20">
+                <MessageCircle size={16} className="text-ivory" />
+              </div>
+            )}
+
+            <div
+              className={`max-w-[80%] rounded-2xl px-5 py-4 text-sm leading-relaxed ${
+                msg.role === 'assistant'
+                  ? 'bg-glass border border-champagne/10 text-ivory/85 rounded-tl-sm'
+                  : 'bg-champagne/15 border border-champagne/20 text-ivory rounded-tr-sm'
+              }`}
+            >
+              {msg.actionTaken && (
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 mb-2">
+                  <CheckCircle2 size={13} />
+                  {msg.actionTaken}
+                </div>
+              )}
               {msg.role === 'assistant' ? formatContent(msg.content) : msg.content}
               <div className="text-xs text-ivory/30 mt-2 text-right">
                 {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -163,15 +321,18 @@ export default function AIArchitect() {
 
         {loading && (
           <div className="flex gap-3">
-            <div className="w-9 h-9 rounded-full bg-champagne/20 shrink-0 flex items-center justify-center">
-              <Sparkles size={16} className="text-champagne" />
+            <div className="w-9 h-9 rounded-full overflow-hidden bg-ivory border border-champagne shrink-0">
+              <img src="/architect-mascot.jpg" alt="Mascot" className="w-full h-full object-cover object-top scale-110" />
             </div>
             <div className="bg-glass border border-champagne/10 rounded-2xl rounded-tl-sm px-5 py-4">
               <div className="flex gap-1.5">
-                {[0, 1, 2].map(i => (
-                  <motion.div key={i} className="w-2 h-2 rounded-full bg-champagne"
+                {[0, 1, 2].map((i) => (
+                  <motion.div
+                    key={i}
+                    className="w-2 h-2 rounded-full bg-champagne"
                     animate={{ opacity: [0.3, 1, 0.3] }}
-                    transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }} />
+                    transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
+                  />
                 ))}
               </div>
             </div>
@@ -179,16 +340,17 @@ export default function AIArchitect() {
         )}
       </div>
 
-      {/* Suggested Questions */}
-      {messages.length <= 1 && (
-        <div className="shrink-0 mb-4">
-          <p className="text-xs text-ivory/40 mb-3 uppercase tracking-widest">Suggested questions</p>
+      {/* Suggested Voice & Chat Commands */}
+      {messages.length <= 2 && (
+        <div className="shrink-0 mb-3">
+          <p className="text-xs text-ivory/40 mb-2 uppercase tracking-widest">Suggested voice &amp; chat commands</p>
           <div className="flex flex-wrap gap-2">
-            {SUGGESTED_QUESTIONS.map(q => (
+            {SUGGESTED_QUESTIONS.map((q) => (
               <button
                 key={q}
-                onClick={() => sendMessage(q)}
-                className="text-xs text-ivory/60 bg-white/5 border border-champagne/10 hover:border-champagne/30 hover:text-ivory px-3 py-1.5 rounded-full transition-colors"
+                type="button"
+                onClick={() => void sendMessage(q)}
+                className="text-xs text-ivory/70 bg-white/5 border border-champagne/15 hover:border-champagne/40 hover:text-champagne px-3 py-1.5 rounded-full transition-colors cursor-pointer"
               >
                 {q}
               </button>
@@ -197,114 +359,63 @@ export default function AIArchitect() {
         </div>
       )}
 
-      {/* Input */}
+      {/* Live Voice Banner */}
+      {listening && (
+        <div className="mb-2 px-4 py-2 rounded-xl bg-red-500/15 border border-red-400/30 flex items-center gap-2 text-xs text-ivory shrink-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+          <span>{liveTranscript || `Listening in ${currentLang.nativeName}... Speak your requirement`}</span>
+        </div>
+      )}
+      {micError && (
+        <div className="mb-2 px-4 py-1.5 rounded-xl bg-amber-500/15 text-xs text-amber-300 shrink-0">
+          {micError}
+        </div>
+      )}
+
+      {/* Input + Voice Mic */}
       <div className="shrink-0">
-        <div className="flex gap-3 bg-glass border border-champagne/15 rounded-2xl p-2">
+        <div className="flex gap-2.5 bg-glass border border-champagne/15 rounded-2xl p-2">
+          <button
+            type="button"
+            onClick={toggleVoiceMic}
+            className={`p-3 rounded-xl border transition-all shrink-0 cursor-pointer ${
+              listening
+                ? 'bg-red-500 border-red-400 text-white animate-pulse'
+                : 'bg-champagne/15 border-champagne/30 text-champagne hover:bg-champagne hover:text-deep-green'
+            }`}
+            title="Speak in selected language"
+            aria-label="Toggle voice recognition"
+          >
+            {listening ? <MicOff size={18} /> : <Mic size={18} />}
+          </button>
+
           <input
             type="text"
             value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage() } }}
-            placeholder="Ask about interior design, architecture, Vastu, materials..."
-            className="flex-1 bg-transparent text-ivory placeholder-ivory/30 px-3 py-2 focus:outline-none text-sm"
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                void sendMessage()
+              }
+            }}
+            placeholder={currentLang.micPlaceholder}
+            className="flex-1 bg-transparent text-ivory placeholder-ivory/35 px-2 py-2 focus:outline-none text-sm"
           />
+
           <button
-            onClick={() => sendMessage()}
+            type="button"
+            onClick={() => void sendMessage()}
             disabled={!input.trim() || loading}
-            className="bg-champagne text-deep-green p-3 rounded-xl hover:bg-champagne/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="bg-champagne text-deep-green p-3 rounded-xl hover:bg-champagne/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
           >
             <Send size={18} />
           </button>
         </div>
-        <p className="text-xs text-ivory/30 mt-2 text-center">
-          AI Architect · Powered by Gemini · Connect backend for real responses
+        <p className="text-xs text-ivory/35 mt-2 text-center">
+          Supports 16+ Indian &amp; global languages via Web Speech API · Connect backend GEMINI_API_KEY for full LLM answers
         </p>
       </div>
     </div>
   )
-}
-
-function generateDemoReply(input: string): string {
-  const q = input.toLowerCase()
-  if (q.includes('vastu') || q.includes('entrance') || q.includes('north') || q.includes('east')) {
-    return `**Vastu Guidance for Your Home** 🧭
-
-According to Vastu Shastra (traditional Indian architecture):
-
-**Main Entrance:**
-- The most auspicious directions are **North, North-East, or East**
-- Ensure the entrance is well-lit and clutter-free
-- Place a threshold/doorstep (sill) at the entrance
-- Avoid placing shoes or dustbins directly at the main door
-
-**Key Room Directions:**
-- **Kitchen:** South-East (fire element zone) ✓
-- **Master Bedroom:** South-West for stability
-- **Prayer Room:** North-East — the highest energy corner
-- **Bathroom:** West or North-West
-
-*Remember: Vastu is traditional Indian architectural wisdom. While many find it meaningful, it is not scientifically proven. Adapt guidelines to suit your practical needs and local building requirements.*`
-  }
-  if (q.includes('floor') || q.includes('flooring')) {
-    return `**Flooring Selection Guide** 🏠
-
-Here are the top flooring recommendations based on modern design principles:
-
-**For Living Areas:**
-- **Engineered Oak** (wide plank, 120-180mm): Warmth + durability + stability
-- **Polished Concrete:** Industrial-modern aesthetic, radiant heat compatible
-- **Luxury Vinyl Plank (LVP):** Budget-friendly, 100% waterproof, realistic wood look
-
-**For Bedrooms:**
-- **Solid Hardwood:** Timeless, adds property value
-- **Carpet (wool blend):** Warm underfoot, acoustic benefits
-- **Cork:** Sustainable, soft, natural insulator
-
-**For Kitchens & Bathrooms:**
-- **Large-format porcelain tiles** (600x600mm+): Easy to clean, grout lines fewer
-- **Terrazzo:** Luxury statement, extremely durable
-- **Textured stone-look ceramic:** Slip-resistant, premium appearance
-
-**Pro Tip:** Run flooring continuously across open-plan areas for a unified, spacious feel. Avoid multiple small patterns.`
-  }
-  if (q.includes('light') || q.includes('natural') || q.includes('window')) {
-    return `**Maximizing Natural Light** ☀️
-
-Strategic approaches to flood your home with beautiful natural light:
-
-**Architectural Solutions:**
-- Install **skylights or roof lights** — they bring in 3x more light than side windows
-- Use **floor-to-ceiling glazing** where structurally possible
-- Consider **transom windows** above doors for extra light flow
-
-**Interior Design Tricks:**
-- **Mirror placement:** Position large mirrors opposite or at 45° to windows
-- **Light paint colors:** Whites, creams, pale greys bounce light effectively
-- **Glossy surfaces:** High-sheen floors and surfaces reflect light upward
-- **Glass internal doors:** Allow borrowed light to pass between rooms
-
-**Window Treatments:**
-- Choose **sheer linen or cotton curtains** — filter not block light
-- Install curtain rods wider than the window frame (extend 15-20cm each side)
-- Avoid heavy, dark drapes in light-limited rooms
-
-**Furniture Arrangement:**
-- Keep windowsills clear — no plants or objects blocking light path
-- Use **low-profile furniture** that doesn't interrupt sightlines to windows`
-  }
-  return `**Design Recommendation** ✨
-
-Great question! Here's my professional architectural advice:
-
-Based on current design trends and best practices, I recommend approaching this with a **holistic design strategy** that considers:
-
-1. **Functionality first** — the space must work for how you live
-2. **Proportion and scale** — furniture and architectural elements should be in harmony
-3. **Material story** — choose 3-4 complementary materials and repeat them throughout
-4. **Lighting layers** — ambient, task, and accent lighting working together
-5. **Personal expression** — incorporate 2-3 meaningful personal elements
-
-For a personalized analysis of your specific situation, please describe your space in more detail — dimensions, orientation (which direction does it face?), current challenges, and your lifestyle preferences.
-
-Connect the backend with a **GEMINI_API_KEY** for full AI-powered, contextually aware responses to your design questions.`
 }

@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { Suspense, lazy } from 'react'
 import LoadingScreen from './components/ui/LoadingScreen'
+import FloatingArchitectAssistant from './components/assistant/FloatingArchitectAssistant'
 
 // Lazy loaded pages
 const LandingPage = lazy(() => import('./pages/LandingPage'))
@@ -57,6 +58,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <FloatingArchitectAssistant />
     </Suspense>
   )
 }

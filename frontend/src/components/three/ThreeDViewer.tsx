@@ -681,6 +681,34 @@ export default function ThreeDViewer({
     }
   }, [initialConfig])
 
+  // Listen for voice assistant 3D commands
+  useEffect(() => {
+    if (compact) return
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        config: Home3DCustomization
+        focusRoom?: RoomFocus
+        startTour?: boolean
+      }>).detail
+      if (!detail) return
+      setConfig(detail.config)
+      if (detail.startTour) {
+        setAutoRotate(false)
+        tourRef.current = { active: true, elapsed: 0 }
+        setTourPlaying(true)
+        setTourCaption(TOUR_CAPTIONS[0].text)
+      } else if (detail.focusRoom) {
+        tourRef.current.active = false
+        setTourPlaying(false)
+        setAutoRotate(false)
+        setRoomFocus(detail.focusRoom)
+        setFocusTrigger((n) => n + 1)
+      }
+    }
+    window.addEventListener('aashray:3d-update', handler)
+    return () => window.removeEventListener('aashray:3d-update', handler)
+  }, [compact])
+
   const updateConfig = (patch: Partial<Home3DCustomization>) => {
     setConfig((prev) => {
       const next = { ...prev, ...patch }
