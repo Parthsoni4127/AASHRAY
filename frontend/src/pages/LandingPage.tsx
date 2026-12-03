@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import LandingNav from '../components/landing/LandingNav'
 import HeroSection from '../components/landing/HeroSection'
+import HomeDesignJourneySection from '../components/landing/HomeDesignJourneySection'
 import HowItWorksSection from '../components/landing/HowItWorksSection'
 import AITransformSection from '../components/landing/AITransformSection'
 import ShowcaseSection from '../components/landing/ShowcaseSection'
@@ -8,6 +9,7 @@ import VastuSection from '../components/landing/VastuSection'
 import TestimonialsSection from '../components/landing/TestimonialsSection'
 import CTASection from '../components/landing/CTASection'
 import LandingFooter from '../components/landing/LandingFooter'
+import ScrollConcreteTruckBar from '../components/landing/ScrollConcreteTruckBar'
 
 export default function LandingPage() {
   useEffect(() => {
@@ -15,9 +17,10 @@ export default function LandingPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-deep-green">
+    <div className="min-h-screen bg-deep-green pb-14">
       <LandingNav />
       <HeroSection />
+      <HomeDesignJourneySection />
       <HowItWorksSection />
       <AITransformSection />
       <ShowcaseSection />
@@ -25,6 +28,7 @@ export default function LandingPage() {
       <TestimonialsSection />
       <CTASection />
       <LandingFooter />
+      <ScrollConcreteTruckBar />
     </div>
   )
 }
