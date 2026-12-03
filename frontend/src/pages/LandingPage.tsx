@@ -1,0 +1,30 @@
+import { useEffect } from 'react'
+import LandingNav from '../components/landing/LandingNav'
+import HeroSection from '../components/landing/HeroSection'
+import HowItWorksSection from '../components/landing/HowItWorksSection'
+import AITransformSection from '../components/landing/AITransformSection'
+import ShowcaseSection from '../components/landing/ShowcaseSection'
+import VastuSection from '../components/landing/VastuSection'
+import TestimonialsSection from '../components/landing/TestimonialsSection'
+import CTASection from '../components/landing/CTASection'
+import LandingFooter from '../components/landing/LandingFooter'
+
+export default function LandingPage() {
+  useEffect(() => {
+    document.title = 'AASHRAY — Your Space. Your Style. Your Dream Home.'
+  }, [])
+
+  return (
+    <div className="min-h-screen bg-deep-green">
+      <LandingNav />
+      <HeroSection />
+      <HowItWorksSection />
+      <AITransformSection />
+      <ShowcaseSection />
+      <VastuSection />
+      <TestimonialsSection />
+      <CTASection />
+      <LandingFooter />
+    </div>
+  )
+}

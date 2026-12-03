@@ -1,0 +1,184 @@
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { User, Shield, Save, Bell, Palette, LogOut, Check } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+
+type Theme = 'default' | 'midnight' | 'warm'
+
+const THEMES: { id: Theme; label: string; desc: string; swatch: string }[] = [
+  { id: 'default', label: 'Forest Green', desc: 'Default AASHRAY theme', swatch: '#173D32' },
+  { id: 'midnight', label: 'Midnight Blue', desc: 'Deep navy tones', swatch: '#1a1f3c' },
+  { id: 'warm', label: 'Warm Earth', desc: 'Terracotta & sand', swatch: '#3d2317' },
+]
+
+export default function Settings() {
+  const { user, isConfigured, signOut } = useAuth()
+  const [fullName, setFullName] = useState(user?.full_name || '')
+  const [saved, setSaved] = useState(false)
+  const [activeTheme] = useState<Theme>('default')
+  const [notifications, setNotifications] = useState({
+    designUpdates: true,
+    weeklyInsights: false,
+    newFeatures: true,
+  })
+
+  const handleSave = () => {
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-6">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <h1 className="text-3xl font-bold text-ivory">Settings</h1>
+        <p className="text-ivory/60 mt-1">Manage your account and preferences</p>
+      </motion.div>
+
+      {/* Profile Section */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="bg-glass border border-champagne/10 rounded-2xl p-6 space-y-4">
+        <h2 className="text-lg font-semibold text-ivory flex items-center gap-2">
+          <User size={18} className="text-champagne" /> Profile
+        </h2>
+
+        {/* Avatar placeholder */}
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-forest-green to-champagne/60 flex items-center justify-center text-2xl font-bold text-white">
+            {(fullName || user?.email || 'G')[0].toUpperCase()}
+          </div>
+          <div>
+            <p className="text-ivory font-medium">{fullName || 'Guest User'}</p>
+            <p className="text-ivory/50 text-sm">{user?.email || 'guest@aashray.dev'}</p>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-sm text-ivory/60 block mb-2">Full Name</label>
+          <input
+            type="text"
+            value={fullName}
+            onChange={e => setFullName(e.target.value)}
+            placeholder="Your full name"
+            className="w-full bg-white/5 border border-champagne/10 rounded-xl px-4 py-3 text-ivory placeholder-ivory/30 focus:outline-none focus:border-champagne/30 transition-colors"
+          />
+        </div>
+        <div>
+          <label className="text-sm text-ivory/60 block mb-2">Email Address</label>
+          <input
+            type="email"
+            value={user?.email || 'guest@example.com'}
+            disabled
+            className="w-full bg-white/5 border border-champagne/10 rounded-xl px-4 py-3 text-ivory/50 cursor-not-allowed"
+          />
+          <p className="text-xs text-ivory/30 mt-1">Email cannot be changed here. Contact support to update.</p>
+        </div>
+
+        <button
+          onClick={handleSave}
+          className="flex items-center gap-2 bg-champagne text-deep-green font-semibold px-6 py-2.5 rounded-full hover:bg-champagne/90 transition-all"
+        >
+          {saved ? <Check size={16} /> : <Save size={16} />}
+          {saved ? 'Saved!' : 'Save Changes'}
+        </button>
+        {!isConfigured && (
+          <p className="text-xs text-champagne/60">
+            🔧 Dev Mode — changes are not persisted. Configure Supabase to enable full profile management.
+          </p>
+        )}
+      </motion.div>
+
+      {/* Theme Section */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="bg-glass border border-champagne/10 rounded-2xl p-6">
+        <h2 className="text-lg font-semibold text-ivory flex items-center gap-2 mb-4">
+          <Palette size={18} className="text-champagne" /> Theme
+        </h2>
+        <div className="grid grid-cols-3 gap-3">
+          {THEMES.map(theme => (
+            <button
+              key={theme.id}
+              className={`p-3 rounded-xl border text-left transition-all ${
+                activeTheme === theme.id
+                  ? 'border-champagne bg-champagne/10'
+                  : 'border-champagne/10 hover:border-champagne/20 bg-white/5'
+              }`}
+            >
+              <div className="w-8 h-8 rounded-lg mb-2 border border-white/10" style={{ backgroundColor: theme.swatch }} />
+              <div className="text-xs font-medium text-ivory">{theme.label}</div>
+              <div className="text-xs text-ivory/40 mt-0.5">{theme.desc}</div>
+              {activeTheme === theme.id && <div className="text-xs text-champagne mt-1">✓ Active</div>}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-ivory/30 mt-3">Additional themes coming soon.</p>
+      </motion.div>
+
+      {/* Notifications Section */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="bg-glass border border-champagne/10 rounded-2xl p-6">
+        <h2 className="text-lg font-semibold text-ivory flex items-center gap-2 mb-4">
+          <Bell size={18} className="text-champagne" /> Notifications
+        </h2>
+        <div className="space-y-4">
+          {[
+            { key: 'designUpdates', label: 'Design Updates', desc: 'Get notified when AI designs are ready' },
+            { key: 'weeklyInsights', label: 'Weekly Design Insights', desc: 'Architecture tips and inspirations' },
+            { key: 'newFeatures', label: 'New Features', desc: 'Stay updated on new Aashray features' },
+          ].map(({ key, label, desc }) => (
+            <div key={key} className="flex items-center justify-between py-2 border-b border-champagne/5 last:border-0">
+              <div>
+                <div className="text-sm text-ivory font-medium">{label}</div>
+                <div className="text-xs text-ivory/40">{desc}</div>
+              </div>
+              <button
+                onClick={() => setNotifications(n => ({ ...n, [key]: !n[key as keyof typeof n] }))}
+                className={`relative w-11 h-6 rounded-full transition-all duration-300 ${
+                  notifications[key as keyof typeof notifications] ? 'bg-champagne' : 'bg-white/10'
+                }`}
+              >
+                <div className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${
+                  notifications[key as keyof typeof notifications] ? 'translate-x-5' : ''
+                }`} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Account Status */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }} className="bg-glass border border-champagne/10 rounded-2xl p-6">
+        <h2 className="text-lg font-semibold text-ivory flex items-center gap-2 mb-4">
+          <Shield size={18} className="text-champagne" /> Account Status
+        </h2>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center py-2 border-b border-champagne/5">
+            <span className="text-ivory/60 text-sm">Authentication</span>
+            <span className={`text-xs px-3 py-1 rounded-full ${isConfigured ? 'bg-emerald-500/20 text-emerald-300' : 'bg-champagne/20 text-champagne'}`}>
+              {isConfigured ? '✓ Supabase Active' : '⚙ Dev Mode'}
+            </span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-champagne/5">
+            <span className="text-ivory/60 text-sm">Account Type</span>
+            <span className="text-sm text-ivory">Free Plan</span>
+          </div>
+          <div className="flex justify-between items-center py-2 border-b border-champagne/5">
+            <span className="text-ivory/60 text-sm">AI Credits</span>
+            <span className="text-sm text-champagne">65 / 100</span>
+          </div>
+          <div className="flex justify-between items-center py-2">
+            <span className="text-ivory/60 text-sm">Member Since</span>
+            <span className="text-sm text-ivory">{new Date(user?.created_at || Date.now()).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Sign Out */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
+        <button
+          onClick={signOut}
+          className="flex items-center gap-2 text-red-400 hover:text-red-300 border border-red-500/20 hover:border-red-500/40 px-6 py-3 rounded-xl transition-all bg-red-500/5 hover:bg-red-500/10"
+        >
+          <LogOut size={16} />
+          Sign Out
+        </button>
+      </motion.div>
+    </div>
+  )
+}

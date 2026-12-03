@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-forest-green: #173D32;
+  --color-deep-green: #102A23;
+  --color-ivory: #F8F6EF;
+  --color-champagne: #C5A46D;
+  --color-charcoal: #202522;
+  --font-family-sans: 'Inter', 'Manrope', 'DM Sans', sans-serif;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Inter', 'Manrope', sans-serif;
+    background-color: #102A23;
+    color: #F8F6EF;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #102A23;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #C5A46D;
+    border-radius: 3px;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, #C5A46D, #F8F6EF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bg-glass {
+    background: rgba(23, 61, 50, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(197, 164, 109, 0.1);
+  }
+
+  .bg-glass-dark {
+    background: rgba(16, 42, 35, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(197, 164, 109, 0.15);
+  }
+}

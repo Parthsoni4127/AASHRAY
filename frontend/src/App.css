@@ -1,0 +1,17 @@
+/* AASHRAY - App-level resets */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Selection color */
+::selection {
+  background: rgba(197, 164, 109, 0.3);
+  color: #F8F6EF;
+}
