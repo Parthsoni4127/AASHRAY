@@ -29,6 +29,7 @@ app.include_router(uploads.router, prefix="/api/v1")
 app.include_router(profile.router, prefix="/api/v1")
 
 @app.get("/")
+@app.get("/api/")
 async def root():
     return {
         "name": "Aashray API",
@@ -38,6 +39,7 @@ async def root():
     }
 
 @app.get("/health")
+@app.get("/api/health")
 async def health():
     from app.core.database import get_supabase
     db = get_supabase()

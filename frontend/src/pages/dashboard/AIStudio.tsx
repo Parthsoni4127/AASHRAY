@@ -65,7 +65,7 @@ export default function AIStudio() {
     setStep('result')
 
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+      const apiUrl = import.meta.env.VITE_API_URL || ''
       const response = await fetch(`${apiUrl}/api/v1/projects/ai-analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
