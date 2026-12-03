@@ -7,7 +7,6 @@ import ArchitecturalGesturesSection from '../components/landing/ArchitecturalGes
 import InteractiveSpacesSection from '../components/landing/InteractiveSpacesSection'
 import HowItWorksSection from '../components/landing/HowItWorksSection'
 import VastuSection from '../components/landing/VastuSection'
-import TestimonialsSection from '../components/landing/TestimonialsSection'
 import CTASection from '../components/landing/CTASection'
 import LandingFooter from '../components/landing/LandingFooter'
 
@@ -26,7 +25,6 @@ export default function LandingPage() {
       <InteractiveSpacesSection />
       <HowItWorksSection />
       <VastuSection />
-      <TestimonialsSection />
       <CTASection />
       <LandingFooter />
     </div>
