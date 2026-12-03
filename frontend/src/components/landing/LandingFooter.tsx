@@ -1,72 +1,61 @@
 import { Link } from 'react-router-dom'
-import { Globe, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 
-const footerLinks = {
-  'Platform': [
-    { label: 'AI Design Studio', href: '/dashboard/ai-studio' },
-    { label: 'Interior Design', href: '/dashboard/interior' },
-    { label: 'Exterior Design', href: '/dashboard/exterior' },
-    { label: 'Vastu Assistant', href: '/dashboard/vastu' },
-    { label: 'Garden Designer', href: '/dashboard/garden' },
-  ],
-  'Company': [
-    { label: 'About', href: '#how-it-works' },
-    { label: 'Blog', href: '#' },
-    { label: 'Careers', href: '#' },
-    { label: 'Press', href: '#' },
-  ],
-  'Support': [
-    { label: 'Help Center', href: '#' },
-    { label: 'Contact', href: '#' },
-    { label: 'Privacy Policy', href: '#' },
-    { label: 'Terms of Service', href: '#' },
-  ],
-}
-
-const socials = [Globe, Mail, MapPin, Phone]
+const footerLinks = [
+  { label: 'AI Studio', href: '/dashboard/ai-studio' },
+  { label: 'Interior Design', href: '/dashboard/interior' },
+  { label: 'Exterior Architecture', href: '/dashboard/exterior' },
+  { label: 'Vastu Assistant', href: '/dashboard/vastu' },
+  { label: 'Garden Designer', href: '/dashboard/garden' },
+  { label: '3D Viewer', href: '/dashboard/viewer' },
+  { label: 'Sign In', href: '/signin' },
+]
 
 export default function LandingFooter() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
-    <footer className="bg-charcoal/30 border-t border-champagne/10">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-12 mb-16">
-          <div className="md:col-span-2">
-            <div className="text-2xl font-bold text-champagne tracking-widest mb-4">AASHRAY</div>
-            <p className="text-ivory/50 text-sm leading-relaxed mb-6 max-w-xs">
-              Your Space. Your Style. Your Dream Home. AI-powered architecture and interior design platform for the modern homeowner.
-            </p>
-            <div className="flex gap-4">
-              {socials.map((Icon, i) => (
-                <button
-                  key={i}
-                  aria-label={`Social ${i}`}
-                  className="w-10 h-10 rounded-full border border-champagne/20 flex items-center justify-center text-ivory/40 hover:text-champagne hover:border-champagne/40 transition-colors"
-                >
-                  <Icon size={16} />
-                </button>
-              ))}
-            </div>
+    <footer className="bg-[#0B1411] text-ivory border-t border-champagne/15 pt-16 pb-8 overflow-hidden">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+        {/* Top Metadata + Links Bar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-12 border-b border-white/10">
+          <div className="flex flex-wrap gap-x-7 gap-y-3">
+            {footerLinks.map((link) => (
+              <Link
+                key={link.label}
+                to={link.href}
+                className="text-[11px] uppercase tracking-[0.2em] text-ivory/65 hover:text-champagne transition-colors font-medium"
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
 
-          {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
-              <h4 className="text-sm font-semibold text-ivory mb-4 tracking-wide">{category}</h4>
-              <ul className="space-y-3">
-                {links.map(link => (
-                  <li key={link.label}>
-                    <Link to={link.href} className="text-sm text-ivory/50 hover:text-ivory transition-colors">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-champagne hover:text-ivory transition-colors self-start lg:self-auto cursor-pointer"
+          >
+            Back to Top
+            <ArrowUp size={14} />
+          </button>
         </div>
 
-        <div className="border-t border-champagne/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-ivory/40">© 2026 AASHRAY. All rights reserved.</p>
-          <p className="text-sm text-ivory/30">Crafted with ✦ for dreamers and designers</p>
+        {/* Disclaimer / Tagline */}
+        <div className="py-6 flex flex-col sm:flex-row justify-between gap-4 text-xs text-ivory/45">
+          <p>
+            AASHRAY — Your Space. Your Style. Your Dream Home. Architectural concepts &amp; Vastu guidance are advisory tools.
+          </p>
+          <p className="shrink-0">© 2026 AASHRAY. All rights reserved.</p>
+        </div>
+
+        {/* Monumental Edge-to-Edge Wordmark (inspired by video ending) */}
+        <div className="pt-4 sm:pt-8 select-none overflow-hidden">
+          <div className="font-display font-extrabold uppercase text-center text-ivory/95 leading-[0.82] tracking-[-0.04em] text-[15.5vw] lg:text-[14.8vw] whitespace-nowrap">
+            AASHRAY
+          </div>
         </div>
       </div>
     </footer>

@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, ArrowUpRight } from 'lucide-react'
 
 const navLinks = [
-  { label: 'Home', href: '#hero' },
-  { label: 'Explore Designs', href: '#showcase' },
-  { label: 'AI Studio', href: '#ai-transform' },
-  { label: 'About', href: '#how-it-works' },
+  { label: '01 Walkthrough', href: '#hero' },
+  { label: '02 Philosophy', href: '#manifesto' },
+  { label: '03 Gestures', href: '#gestures' },
+  { label: '04 Spaces', href: '#showcase' },
+  { label: '05 Vastu', href: '#vastu' },
 ]
 
 export default function LandingNav() {
@@ -15,8 +16,8 @@ export default function LandingNav() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const handler = () => setIsScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', handler)
+    const handler = () => setIsScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', handler, { passive: true })
     return () => window.removeEventListener('scroll', handler)
   }, [])
 
@@ -29,53 +30,65 @@ export default function LandingNav() {
   return (
     <>
       <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ type: 'spring', damping: 30, stiffness: 200 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled ? 'bg-glass-dark py-3' : 'py-6 bg-transparent'
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 border-b ${
+          isScrolled
+            ? 'bg-deep-green/88 backdrop-blur-xl border-champagne/20 py-3.5'
+            : 'bg-gradient-to-b from-black/55 to-transparent border-white/15 py-5'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
-          <Link to="/">
-            <motion.span
-              whileHover={{ scale: 1.05 }}
-              className="text-2xl font-bold text-champagne tracking-widest"
-            >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
+          {/* Left Wordmark */}
+          <Link to="/" className="flex items-baseline gap-2.5 group">
+            <span className="font-display text-lg sm:text-xl font-extrabold text-ivory tracking-[0.22em] group-hover:text-champagne transition-colors">
               AASHRAY
-            </motion.span>
+            </span>
+            <span className="hidden xl:inline text-[10px] tracking-[0.25em] uppercase text-champagne/80 font-medium">
+              AI Architecture
+            </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-8">
+          {/* Center Minimalist Index Links */}
+          <div className="hidden lg:flex items-center gap-7">
             {navLinks.map((link) => (
               <button
                 key={link.label}
+                type="button"
                 onClick={() => scrollTo(link.href)}
-                className="text-sm text-ivory/70 hover:text-ivory transition-colors font-medium tracking-wide"
+                className="text-[11px] uppercase tracking-[0.2em] text-ivory/75 hover:text-champagne transition-colors font-medium cursor-pointer"
               >
                 {link.label}
               </button>
             ))}
           </div>
 
-          <div className="hidden md:flex items-center gap-4">
-            <Link to="/signin" className="text-sm text-ivory/70 hover:text-ivory transition-colors font-medium">
+          {/* Right Auth & Pill CTA */}
+          <div className="hidden md:flex items-center gap-5">
+            <Link
+              to="/signin"
+              className="text-[11px] uppercase tracking-[0.2em] text-ivory/80 hover:text-ivory transition-colors font-medium"
+            >
               Sign In
             </Link>
             <Link to="/signup">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="bg-champagne text-deep-green text-sm font-semibold px-6 py-2.5 rounded-full hover:bg-champagne/90 transition-colors"
+              <motion.span
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-1.5 bg-champagne text-deep-green text-[11px] uppercase tracking-[0.18em] font-bold px-5 py-2.5 rounded-full hover:bg-ivory transition-colors"
               >
-                Get Started
-              </motion.button>
+                Start Designing
+                <ArrowUpRight size={14} />
+              </motion.span>
             </Link>
           </div>
 
+          {/* Mobile Menu Toggle */}
           <button
+            type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden text-ivory"
+            className="md:hidden text-ivory p-1"
             aria-label="Toggle menu"
           >
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -89,17 +102,34 @@ export default function LandingNav() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="fixed top-16 left-0 right-0 z-40 bg-glass-dark border-b border-champagne/10 overflow-hidden md:hidden"
+            className="fixed top-[65px] left-0 right-0 z-40 bg-deep-green/95 backdrop-blur-xl border-b border-champagne/20 overflow-hidden md:hidden"
           >
-            <div className="px-6 py-6 space-y-4">
+            <div className="px-6 py-6 space-y-3">
               {navLinks.map((link) => (
-                <button key={link.label} onClick={() => scrollTo(link.href)} className="block w-full text-left text-ivory/70 hover:text-ivory py-2 text-sm font-medium">
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => scrollTo(link.href)}
+                  className="block w-full text-left text-ivory/80 hover:text-champagne py-2 text-xs uppercase tracking-[0.2em] font-medium border-b border-white/5"
+                >
                   {link.label}
                 </button>
               ))}
-              <div className="pt-4 border-t border-champagne/10 flex flex-col gap-3">
-                <Link to="/signin" onClick={() => setMenuOpen(false)} className="text-center py-3 border border-champagne/20 rounded-full text-ivory/70 text-sm">Sign In</Link>
-                <Link to="/signup" onClick={() => setMenuOpen(false)} className="text-center py-3 bg-champagne text-deep-green font-semibold rounded-full text-sm">Get Started</Link>
+              <div className="pt-4 flex flex-col gap-3">
+                <Link
+                  to="/signin"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-center py-3 border border-champagne/30 rounded-full text-ivory/80 text-xs uppercase tracking-[0.2em]"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/signup"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-center py-3 bg-champagne text-deep-green font-bold rounded-full text-xs uppercase tracking-[0.2em]"
+                >
+                  Start Designing
+                </Link>
               </div>
             </div>
           </motion.div>

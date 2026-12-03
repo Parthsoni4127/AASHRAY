@@ -9,6 +9,8 @@
   --color-champagne: #C5A46D;
   --color-charcoal: #202522;
   --font-family-sans: 'Inter', 'Manrope', 'DM Sans', sans-serif;
+  --font-family-display: 'Syne', 'Manrope', sans-serif;
+  --font-family-serif: 'Instrument Serif', Georgia, serif;
 }
 
 @layer base {
@@ -33,7 +35,24 @@
   }
 }
 
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 @layer utilities {
+  .font-display {
+    font-family: 'Syne', 'Manrope', sans-serif;
+  }
+
+  .font-editorial {
+    font-family: 'Instrument Serif', Georgia, serif;
+  }
+
   .text-gradient {
     background: linear-gradient(135deg, #C5A46D, #F8F6EF);
     -webkit-background-clip: text;
@@ -51,5 +70,9 @@
     background: rgba(16, 42, 35, 0.8);
     backdrop-filter: blur(20px);
     border: 1px solid rgba(197, 164, 109, 0.15);
+  }
+
+  .animate-marquee {
+    animation: marquee-scroll 28s linear infinite;
   }
 }
