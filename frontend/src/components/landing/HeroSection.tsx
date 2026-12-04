@@ -227,7 +227,7 @@ export default function HeroSection() {
             </motion.div>
 
             {/* Quick Stats */}
-            <div className="hidden md:flex items-center gap-8 text-right">
+            <div className="hidden md:flex items-center gap-8 text-right lg:pr-56">
               <div>
                 <div className="font-display text-xl font-bold text-ivory">10,000+</div>
                 <div className="text-[10px] uppercase tracking-[0.22em] text-ivory/55">Spaces Designed</div>

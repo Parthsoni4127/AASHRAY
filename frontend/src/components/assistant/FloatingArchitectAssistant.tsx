@@ -286,10 +286,10 @@ export default function FloatingArchitectAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.95 }}
             transition={{ duration: 0.25 }}
-            className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[410px] h-[590px] max-h-[85vh] bg-deep-green/98 backdrop-blur-2xl border border-champagne/30 rounded-3xl shadow-2xl shadow-black/60 flex flex-col overflow-hidden"
+            className="force-dark fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[410px] h-[590px] max-h-[85vh] bg-[#102A23]/95 backdrop-blur-2xl border border-champagne/35 rounded-3xl shadow-2xl shadow-black/60 flex flex-col overflow-hidden"
           >
             {/* Header with Animated Cartoon Architect */}
-            <div className="p-4 bg-gradient-to-r from-forest-green to-deep-green border-b border-champagne/20 flex items-center justify-between gap-2">
+            <div className="p-4 bg-gradient-to-r from-[#173D32] to-[#102A23] border-b border-champagne/25 flex items-center justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
                 <motion.div
                   animate={listening || loading ? { scale: [1, 1.07, 1], rotate: [-2, 2, -2] } : { y: [0, -2, 0] }}
@@ -322,7 +322,7 @@ export default function FloatingArchitectAssistant() {
                     if (voiceReplyEnabled) stopSpeaking()
                     setVoiceReplyEnabled((v) => !v)
                   }}
-                  className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-ivory/75 hover:text-champagne transition-colors cursor-pointer"
+                  className="p-2 rounded-full bg-white/15 hover:bg-champagne text-ivory hover:text-deep-green transition-colors cursor-pointer"
                   title={voiceReplyEnabled ? 'Mute voice replies' : 'Unmute voice replies'}
                 >
                   {voiceReplyEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
@@ -333,7 +333,7 @@ export default function FloatingArchitectAssistant() {
                     stopSpeaking()
                     setOpen(false)
                   }}
-                  className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-ivory/75 hover:text-ivory transition-colors cursor-pointer"
+                  className="p-2 rounded-full bg-white/15 hover:bg-champagne text-ivory hover:text-deep-green transition-colors cursor-pointer"
                   aria-label="Close assistant"
                 >
                   <X size={16} />
@@ -406,13 +406,13 @@ export default function FloatingArchitectAssistant() {
             </div>
 
             {/* Quick Voice Command Suggestions */}
-            <div className="px-3 py-2 border-t border-champagne/10 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="px-3 py-2 border-t border-champagne/15 flex gap-1.5 overflow-x-auto">
               {QUICK_VOICE_CHIPS.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={() => void handleSend(chip)}
-                  className="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white/5 hover:bg-champagne/20 border border-champagne/20 text-ivory/80 hover:text-champagne transition-colors cursor-pointer"
+                  className="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-white/10 hover:bg-champagne hover:text-deep-green border border-champagne/30 text-ivory transition-colors cursor-pointer"
                 >
                   {chip}
                 </button>

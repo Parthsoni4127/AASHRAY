@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import toast from 'react-hot-toast'
 import { Sofa, Sparkles, Palette, ChevronRight } from 'lucide-react'
+import { savedDesignService } from '../../services/savedDesignService'
 
 const ROOM_TYPES = ['Living Room', 'Bedroom', 'Kitchen', 'Bathroom', 'Dining Room', 'Home Office']
 const STYLES = ['Modern', 'Minimalist', 'Luxury', 'Scandinavian', 'Japandi', 'Industrial', 'Bohemian', 'Traditional']
@@ -119,7 +121,7 @@ export default function InteriorStudio() {
               onChange={e => setSelectedFlooring(e.target.value)}
               className="w-full bg-white/5 border border-champagne/10 rounded-xl px-4 py-2.5 text-ivory text-sm focus:outline-none focus:border-champagne/30"
             >
-              {FLOORING.map(f => <option key={f} value={f}>{f}</option>)}
+              {FLOORING.map(f => <option key={f} value={f} className="bg-deep-green text-ivory">{f}</option>)}
             </select>
           </div>
 
@@ -213,10 +215,27 @@ export default function InteriorStudio() {
               </div>
 
               <div className="flex gap-3">
-                <button className="flex-1 py-2.5 border border-champagne/20 text-ivory/70 rounded-xl hover:bg-white/5 text-sm transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setShowResult(false)}
+                  className="flex-1 py-2.5 border border-champagne/20 text-ivory/70 rounded-xl hover:bg-white/5 text-sm transition-colors cursor-pointer"
+                >
                   Adjust Preferences
                 </button>
-                <button className="flex-1 py-2.5 bg-champagne text-deep-green rounded-xl font-semibold text-sm hover:bg-champagne/90 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => {
+                    savedDesignService.save({
+                      title: `${selectedStyle} ${selectedRoom}`,
+                      category: 'interior',
+                      style: selectedStyle,
+                      imageUrl: ROOM_IMAGES[selectedRoom] || ROOM_IMAGES['Living Room'],
+                      description: `${selectedColor.name} walls with ${selectedFlooring} flooring.`,
+                    })
+                    toast.success('Interior design saved to Saved Designs!')
+                  }}
+                  className="flex-1 py-2.5 bg-champagne text-deep-green rounded-xl font-semibold text-sm hover:bg-champagne/90 transition-colors cursor-pointer"
+                >
                   Save Design
                 </button>
               </div>

@@ -2,12 +2,15 @@ import { useState, useCallback, lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDropzone } from 'react-dropzone'
+import toast from 'react-hot-toast'
 import { Wand2, Upload, X, Sparkles, Image, ChevronDown, CheckCircle, Box, ArrowRight } from 'lucide-react'
 import {
   analyzePhotoForHome3D,
   saveGeneratedHome3D,
   type Home3DCustomization,
 } from '../../services/home3dService'
+import { projectService } from '../../services/projectService'
+import { savedDesignService } from '../../services/savedDesignService'
 
 const ThreeDViewer = lazy(() => import('../../components/three/ThreeDViewer'))
 
@@ -420,12 +423,33 @@ export default function AIStudio() {
 
                 <div className="flex gap-4">
                   <button
+                    type="button"
                     onClick={reset}
-                    className="flex-1 py-3 border border-champagne/20 text-ivory/70 rounded-full hover:bg-white/5 transition-colors font-medium"
+                    className="flex-1 py-3 border border-champagne/20 text-ivory/70 rounded-full hover:bg-white/5 transition-colors font-medium cursor-pointer"
                   >
                     New Design Request
                   </button>
-                  <button className="flex-1 py-3 bg-champagne text-deep-green rounded-full font-semibold hover:bg-champagne/90 transition-colors">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const styleName = selectedStyles[0] || 'Modern'
+                      const roomLabel = roomType || 'Home Space'
+                      projectService.create({
+                        title: `${styleName} ${roomLabel}`,
+                        description: description.slice(0, 180),
+                        property_type: (propertyType || 'residential').toLowerCase(),
+                      })
+                      savedDesignService.save({
+                        title: `${styleName} ${roomLabel}`,
+                        category: 'ai-studio',
+                        style: styleName,
+                        imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80',
+                        description: description.slice(0, 140),
+                      })
+                      toast.success('Saved to My Projects & Saved Designs!')
+                    }}
+                    className="flex-1 py-3 bg-champagne text-deep-green rounded-full font-semibold hover:bg-champagne/90 transition-colors cursor-pointer"
+                  >
                     Save to Projects
                   </button>
                 </div>

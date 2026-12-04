@@ -103,8 +103,8 @@ export default function VastuAssistant() {
                   onChange={e => setRoomDirection(room.name, e.target.value)}
                   className="bg-white/5 border border-champagne/10 rounded-lg px-3 py-1.5 text-xs text-ivory focus:outline-none w-36"
                 >
-                  <option value="">Unknown</option>
-                  {DIRECTIONS.map(d => <option key={d} value={d}>{d}</option>)}
+                  <option value="" className="bg-deep-green text-ivory">Unknown</option>
+                  {DIRECTIONS.map(d => <option key={d} value={d} className="bg-deep-green text-ivory">{d}</option>)}
                 </select>
               </div>
             ))}

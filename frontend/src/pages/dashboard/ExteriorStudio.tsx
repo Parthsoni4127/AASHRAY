@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import toast from 'react-hot-toast'
 import { Building2, Sparkles, ChevronRight } from 'lucide-react'
+import { savedDesignService } from '../../services/savedDesignService'
 
 const EXTERIOR_STYLES = ['Modern', 'Contemporary', 'Mediterranean', 'Colonial', 'Minimalist', 'Industrial', 'Traditional', 'Art Deco']
 const FACADE_MATERIALS = ['Brick', 'Stone', 'Plaster/Stucco', 'Wood Cladding', 'Glass & Steel', 'Composite Panel', 'Exposed Concrete']
@@ -103,7 +105,7 @@ export default function ExteriorStudio() {
               <label className="text-sm text-ivory/60 block mb-2">Facade Material</label>
               <select value={selectedMaterial} onChange={e => setSelectedMaterial(e.target.value)}
                 className="w-full bg-white/5 border border-champagne/10 rounded-xl px-4 py-2.5 text-ivory text-sm focus:outline-none focus:border-champagne/30">
-                {FACADE_MATERIALS.map(m => <option key={m} value={m}>{m}</option>)}
+                {FACADE_MATERIALS.map(m => <option key={m} value={m} className="bg-deep-green text-ivory">{m}</option>)}
               </select>
             </div>
 
@@ -111,7 +113,7 @@ export default function ExteriorStudio() {
               <label className="text-sm text-ivory/60 block mb-2">Roof Type</label>
               <select value={selectedRoof} onChange={e => setSelectedRoof(e.target.value)}
                 className="w-full bg-white/5 border border-champagne/10 rounded-xl px-4 py-2.5 text-ivory text-sm focus:outline-none focus:border-champagne/30">
-                {ROOF_TYPES.map(r => <option key={r} value={r}>{r}</option>)}
+                {ROOF_TYPES.map(r => <option key={r} value={r} className="bg-deep-green text-ivory">{r}</option>)}
               </select>
             </div>
 
@@ -167,10 +169,23 @@ export default function ExteriorStudio() {
               </div>
 
               <div className="flex gap-3">
-                <button className="flex-1 py-2.5 border border-champagne/20 text-ivory/70 rounded-xl hover:bg-white/5 text-sm transition-colors" onClick={() => setShowResult(false)}>
+                <button className="flex-1 py-2.5 border border-champagne/20 text-ivory/70 rounded-xl hover:bg-white/5 text-sm transition-colors cursor-pointer" onClick={() => setShowResult(false)}>
                   Modify Design
                 </button>
-                <button className="flex-1 py-2.5 bg-champagne text-deep-green rounded-xl font-semibold text-sm hover:bg-champagne/90 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => {
+                    savedDesignService.save({
+                      title: `${selectedStyle} Exterior Facade`,
+                      category: 'exterior',
+                      style: selectedStyle,
+                      imageUrl: SHOWCASE[activePreview].img,
+                      description: `${selectedMaterial} facade with ${selectedRoof} in ${selectedColor.name}.`,
+                    })
+                    toast.success('Exterior design saved to Saved Designs!')
+                  }}
+                  className="flex-1 py-2.5 bg-champagne text-deep-green rounded-xl font-semibold text-sm hover:bg-champagne/90 transition-colors cursor-pointer"
+                >
                   Save Design
                 </button>
               </div>

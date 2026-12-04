@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import toast from 'react-hot-toast'
 import { Flower2, Sparkles, Upload, ChevronRight } from 'lucide-react'
 import { useDropzone } from 'react-dropzone'
+import { savedDesignService } from '../../services/savedDesignService'
 
 const SPACE_TYPES = ['Balcony (Small < 50 sqft)', 'Balcony (Medium 50-100 sqft)', 'Terrace', 'Courtyard', 'Garden (Small)', 'Garden (Large)', 'Rooftop']
 const GARDEN_STYLES = ['Modern Minimalist', 'Tropical Paradise', 'Japanese Zen', 'Mediterranean', 'English Cottage', 'Desert/Arid', 'Indian Traditional']
@@ -188,10 +190,23 @@ export default function GardenDesigner() {
               </div>
 
               <div className="flex gap-3">
-                <button onClick={() => setShowResult(false)} className="flex-1 py-2.5 border border-champagne/20 text-ivory/70 rounded-xl hover:bg-white/5 text-sm transition-colors">
+                <button onClick={() => setShowResult(false)} className="flex-1 py-2.5 border border-champagne/20 text-ivory/70 rounded-xl hover:bg-white/5 text-sm transition-colors cursor-pointer">
                   Adjust
                 </button>
-                <button className="flex-1 py-2.5 bg-champagne text-deep-green rounded-xl font-semibold text-sm hover:bg-champagne/90 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => {
+                    savedDesignService.save({
+                      title: `${gardenStyle} ${spaceType}`,
+                      category: 'garden',
+                      style: gardenStyle,
+                      imageUrl: GARDEN_IMAGES[showcaseIdx],
+                      description: `Outdoor ${spaceType} featuring ${plantPrefs.join(', ') || 'curated plants'}.`,
+                    })
+                    toast.success('Garden design saved to Saved Designs!')
+                  }}
+                  className="flex-1 py-2.5 bg-champagne text-deep-green rounded-xl font-semibold text-sm hover:bg-champagne/90 transition-colors cursor-pointer"
+                >
                   Save Design
                 </button>
               </div>

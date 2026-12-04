@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, Environment, PerspectiveCamera, Html } from '@react-three/drei'
+import { OrbitControls, PerspectiveCamera } from '@react-three/drei'
+import { ProceduralEnvironment, CanvasErrorBoundary } from './ProceduralEnvironment'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import {
   RotateCcw,
@@ -54,6 +55,7 @@ interface SceneProps {
   roomFocus: RoomFocus
   focusTrigger: number
   autoRotate: boolean
+  tourPlaying: boolean
   tourRef: React.MutableRefObject<TourState>
   onTourProgress: (elapsed: number, finished: boolean) => void
 }
@@ -545,6 +547,7 @@ function SceneRig({
   roomFocus,
   focusTrigger,
   autoRotate,
+  tourPlaying,
   tourRef,
   onTourProgress,
 }: SceneProps) {
@@ -622,11 +625,11 @@ function SceneRig({
         shadow-mapSize={[1024, 1024]}
       />
       <pointLight position={[-4, 4, -4]} intensity={0.45} color="#C5A46D" />
-      <Environment preset={config.lightingPreset} />
+      <ProceduralEnvironment preset={config.lightingPreset} />
       <InteractiveArchitecturalHome config={config} />
       <OrbitControls
         ref={controlsRef}
-        autoRotate={autoRotate && !tourRef.current.active}
+        autoRotate={autoRotate && !tourPlaying}
         autoRotateSpeed={0.65}
         enablePan
         enableZoom
@@ -639,17 +642,6 @@ function SceneRig({
         maxDistance={22}
       />
     </>
-  )
-}
-
-function LoadingPlaceholder() {
-  return (
-    <Html center>
-      <div className="text-center text-ivory">
-        <div className="w-8 h-8 border-2 border-champagne border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-        <p className="text-sm text-ivory/60">Loading 3D Home...</p>
-      </div>
-    </Html>
   )
 }
 
@@ -915,18 +907,21 @@ export default function ThreeDViewer({
           </div>
         )}
 
-        <Canvas shadows>
-          <Suspense fallback={<LoadingPlaceholder />}>
-            <SceneRig
-              config={config}
-              roomFocus={roomFocus}
-              focusTrigger={focusTrigger}
-              autoRotate={autoRotate}
-              tourRef={tourRef}
-              onTourProgress={handleTourProgress}
-            />
-          </Suspense>
-        </Canvas>
+        <CanvasErrorBoundary>
+          <Canvas shadows>
+            <Suspense fallback={null}>
+              <SceneRig
+                config={config}
+                roomFocus={roomFocus}
+                focusTrigger={focusTrigger}
+                autoRotate={autoRotate}
+                tourPlaying={tourPlaying}
+                tourRef={tourRef}
+                onTourProgress={handleTourProgress}
+              />
+            </Suspense>
+          </Canvas>
+        </CanvasErrorBoundary>
       </div>
 
       {/* Live Interior Customizer Panel (Curtains, Bedsheets, TV Panel, Sofa, Walls) */}

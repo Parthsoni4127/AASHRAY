@@ -1,6 +1,7 @@
 import { Suspense, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { PerspectiveCamera, Environment, OrbitControls } from '@react-three/drei'
+import { PerspectiveCamera, OrbitControls } from '@react-three/drei'
+import { ProceduralEnvironment, CanvasErrorBoundary } from '../three/ProceduralEnvironment'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useScroll, useSpring, useMotionValueEvent } from 'framer-motion'
 import { Truck, Play, Pause, Camera, Sparkles } from 'lucide-react'
@@ -460,7 +461,7 @@ function TruckSceneRig({ progressRef, camMode, autoDrive, onAutoProgress }: Scen
       <ambientLight intensity={0.42} />
       <directionalLight position={[10, 14, 8]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
       <pointLight position={[-6, 4, 4]} intensity={0.65} color="#C5A46D" />
-      <Environment preset="sunset" />
+      <ProceduralEnvironment preset="sunset" />
 
       {/* Ground Plot & Boulevard Road */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
@@ -627,16 +628,18 @@ export default function Scroll3DTruckSection() {
               </span>
             </div>
 
-            <Canvas shadows>
-              <Suspense fallback={null}>
-                <TruckSceneRig
-                  progressRef={progressRef}
-                  camMode={camMode}
-                  autoDrive={autoDrive}
-                  onAutoProgress={updateStageFromProgress}
-                />
-              </Suspense>
-            </Canvas>
+            <CanvasErrorBoundary>
+              <Canvas shadows>
+                <Suspense fallback={null}>
+                  <TruckSceneRig
+                    progressRef={progressRef}
+                    camMode={camMode}
+                    autoDrive={autoDrive}
+                    onAutoProgress={updateStageFromProgress}
+                  />
+                </Suspense>
+              </Canvas>
+            </CanvasErrorBoundary>
           </div>
         </div>
       </div>

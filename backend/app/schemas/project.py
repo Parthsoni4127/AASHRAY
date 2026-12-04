@@ -32,3 +32,10 @@ class DesignRequest(BaseModel):
     style_preferences: List[str] = []
     room_dimensions: Optional[str] = None
     additional_notes: Optional[str] = None
+
+class DesignAnalyzeRequest(BaseModel):
+    description: str
+    style_preferences: List[str] = []
+    room_dimensions: Optional[str] = None
+    property_type: Optional[str] = None
+    room_type: Optional[str] = None

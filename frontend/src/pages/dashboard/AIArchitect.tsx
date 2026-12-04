@@ -57,7 +57,7 @@ export default function AIArchitect() {
   const [listening, setListening] = useState(false)
   const [liveTranscript, setLiveTranscript] = useState('')
   const [micError, setMicError] = useState('')
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = useState<Message[]>(() => [
     {
       id: '1',
       role: 'assistant',

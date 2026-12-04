@@ -2,16 +2,11 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Plus, Wand2, FolderOpen, Bookmark, TrendingUp, ArrowRight, Box } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { Suspense, lazy } from 'react'
+import { projectService } from '../../services/projectService'
+import { savedDesignService } from '../../services/savedDesignService'
+import { Suspense, lazy, useState } from 'react'
 
 const ThreeDViewer = lazy(() => import('../../components/three/ThreeDViewer'))
-
-const stats = [
-  { label: 'Total Projects', value: '0', icon: FolderOpen, color: 'text-champagne' },
-  { label: 'AI Designs', value: '0', icon: Wand2, color: 'text-blue-400' },
-  { label: 'Saved Designs', value: '3', icon: Bookmark, color: 'text-emerald-400' },
-  { label: 'This Month', value: '0', icon: TrendingUp, color: 'text-purple-400' },
-]
 
 const quickActions = [
   { label: 'New AI Design', href: '/dashboard/ai-studio', icon: Wand2, desc: 'Transform your space with AI' },
@@ -24,6 +19,17 @@ const quickActions = [
 
 export default function DashboardOverview() {
   const { user, isConfigured } = useAuth()
+  const [counts] = useState(() => {
+    const projectCount = projectService.list().length
+    const savedCount = savedDesignService.list().length
+    return { projectCount, savedCount }
+  })
+  const stats = [
+    { label: 'Total Projects', value: String(counts.projectCount), icon: FolderOpen, color: 'text-champagne' },
+    { label: 'AI Designs', value: String(counts.projectCount + counts.savedCount), icon: Wand2, color: 'text-blue-400' },
+    { label: 'Saved Designs', value: String(counts.savedCount), icon: Bookmark, color: 'text-emerald-400' },
+    { label: 'This Month', value: String(counts.projectCount + counts.savedCount), icon: TrendingUp, color: 'text-purple-400' },
+  ]
   const name = user?.full_name?.split(' ')[0] || (isConfigured ? 'User' : 'Guest')
 
   return (

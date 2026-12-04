@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends, Header
 from typing import List, Optional
-from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse, DesignRequest
+from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse, DesignRequest, DesignAnalyzeRequest
 from app.core.database import get_supabase
 from app.services.ai_service import analyze_design_request
 import logging
@@ -67,6 +67,16 @@ async def delete_project(project_id: str, user_id: str = Depends(get_user_id)):
     if not db:
         raise HTTPException(status_code=503, detail="Database not configured")
     db.table("projects").delete().eq("id", project_id).eq("user_id", user_id).execute()
+
+@router.post("/ai-analyze", response_model=dict)
+async def analyze_design_standalone(request: DesignAnalyzeRequest):
+    return await analyze_design_request(
+        description=request.description,
+        style_preferences=request.style_preferences,
+        room_dimensions=request.room_dimensions,
+        property_type=request.property_type,
+        room_type=request.room_type,
+    )
 
 @router.post("/{project_id}/design-request", response_model=dict)
 async def submit_design_request(

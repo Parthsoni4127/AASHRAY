@@ -14,6 +14,9 @@ export default function Settings() {
   const { theme: activeTheme, setTheme } = useTheme()
   const [fullName, setFullName] = useState(user?.full_name || '')
   const [saved, setSaved] = useState(false)
+  const [fallbackSince] = useState(() =>
+    new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+  )
   const [notifications, setNotifications] = useState({
     designUpdates: true,
     weeklyInsights: false,
@@ -166,7 +169,11 @@ export default function Settings() {
           </div>
           <div className="flex justify-between items-center py-2">
             <span className="text-ivory/60 text-sm">Member Since</span>
-            <span className="text-sm text-ivory">{new Date(user?.created_at || Date.now()).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</span>
+            <span className="text-sm text-ivory">
+              {user?.created_at
+                ? new Date(user.created_at).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+                : fallbackSince}
+            </span>
           </div>
         </div>
       </motion.div>

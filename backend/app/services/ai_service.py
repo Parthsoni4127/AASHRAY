@@ -52,6 +52,8 @@ async def analyze_design_request(
     description: str,
     style_preferences: List[str],
     room_dimensions: Optional[str] = None,
+    property_type: Optional[str] = None,
+    room_type: Optional[str] = None,
 ) -> dict:
     model = get_ai_client()
     if not model:
@@ -60,13 +62,16 @@ async def analyze_design_request(
             "furniture": [],
             "colors": [],
             "materials": [],
-            "lighting": []
+            "lighting": [],
+            "generated": False,
         }
     
     prompt = f"""As an expert interior/architectural designer, analyze this design request and provide detailed recommendations:
 
+Property Type: {property_type or 'Residential'}
+Room Type: {room_type or 'Living Space'}
 Description: {description}
-Style Preferences: {', '.join(style_preferences)}
+Style Preferences: {', '.join(style_preferences) if style_preferences else 'Modern'}
 Room Dimensions: {room_dimensions or 'Not specified'}
 
 Provide:

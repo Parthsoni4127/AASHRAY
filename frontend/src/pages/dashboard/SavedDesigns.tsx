@@ -1,17 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Bookmark, Trash2, ExternalLink, Search, Wand2, Sofa, Building2, Flower2, Compass, Filter } from 'lucide-react'
 import { Link } from 'react-router-dom'
-
-interface SavedDesign {
-  id: string
-  title: string
-  category: 'interior' | 'exterior' | 'garden' | 'vastu' | 'ai-studio'
-  style: string
-  savedAt: string
-  imageUrl: string
-  description: string
-}
+import { savedDesignService, type SavedDesignItem } from '../../services/savedDesignService'
 
 const CATEGORY_META = {
   'interior': { label: 'Interior', icon: Sofa, color: 'text-blue-400', bg: 'bg-blue-400/10' },
@@ -21,65 +12,14 @@ const CATEGORY_META = {
   'ai-studio': { label: 'AI Studio', icon: Wand2, color: 'text-champagne', bg: 'bg-champagne/10' },
 }
 
-const SAMPLE_DESIGNS: SavedDesign[] = [
-  {
-    id: '1',
-    title: 'Japandi Living Room',
-    category: 'interior',
-    style: 'Japandi',
-    savedAt: '2024-01-15',
-    imageUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80',
-    description: 'Minimalist living space with warm wood tones and neutral palette.'
-  },
-  {
-    id: '2',
-    title: 'Modern Villa Facade',
-    category: 'exterior',
-    style: 'Contemporary',
-    savedAt: '2024-01-20',
-    imageUrl: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?w=400&q=80',
-    description: 'Clean lines exterior with floor-to-ceiling windows and lush greenery.'
-  },
-  {
-    id: '3',
-    title: 'Tropical Balcony Garden',
-    category: 'garden',
-    style: 'Tropical',
-    savedAt: '2024-01-22',
-    imageUrl: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80',
-    description: 'Vibrant tropical plants with rattan furniture and string lighting.'
-  },
-]
-
-const STORAGE_KEY = 'aashray_saved_designs'
-
 export default function SavedDesigns() {
-  const [designs, setDesigns] = useState<SavedDesign[]>([])
+  const [designs, setDesigns] = useState<SavedDesignItem[]>(() => savedDesignService.list())
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<string>('all')
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
-  const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) {
-      try {
-        setDesigns(JSON.parse(stored))
-      } catch {
-        setDesigns(SAMPLE_DESIGNS)
-      }
-    } else {
-      // Seed with sample data for demo
-      setDesigns(SAMPLE_DESIGNS)
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_DESIGNS))
-    }
-    setLoaded(true)
-  }, [])
 
   const handleDelete = (id: string) => {
-    const updated = designs.filter(d => d.id !== id)
-    setDesigns(updated)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+    setDesigns(savedDesignService.remove(id))
     setDeleteConfirm(null)
   }
 
@@ -89,8 +29,6 @@ export default function SavedDesigns() {
     const matchFilter = filter === 'all' || d.category === filter
     return matchSearch && matchFilter
   })
-
-  if (!loaded) return null
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -121,9 +59,9 @@ export default function SavedDesigns() {
               onChange={e => setFilter(e.target.value)}
               className="bg-glass border border-champagne/10 rounded-xl px-4 py-2.5 text-ivory focus:outline-none focus:border-champagne/30 cursor-pointer"
             >
-              <option value="all">All Categories</option>
+              <option value="all" className="bg-deep-green text-ivory">All Categories</option>
               {Object.entries(CATEGORY_META).map(([key, { label }]) => (
-                <option key={key} value={key}>{label}</option>
+                <option key={key} value={key} className="bg-deep-green text-ivory">{label}</option>
               ))}
             </select>
           </div>
