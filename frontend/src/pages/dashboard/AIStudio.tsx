@@ -354,8 +354,8 @@ export default function AIStudio() {
 
                 {!result.generated && (
                   <div className="p-4 bg-champagne/10 border border-champagne/20 rounded-xl">
-                    <p className="text-champagne text-sm font-medium mb-1">🔧 Backend not connected</p>
-                    <p className="text-ivory/60 text-xs">Start the FastAPI backend and add your GEMINI_API_KEY for real AI recommendations.</p>
+                    <p className="text-champagne text-xs uppercase tracking-[0.16em] font-semibold mb-1">Local Studio Mode</p>
+                    <p className="text-ivory/60 text-xs">Connect the FastAPI backend with your GEMINI_API_KEY for live Gemini vision analysis.</p>
                   </div>
                 )}
 

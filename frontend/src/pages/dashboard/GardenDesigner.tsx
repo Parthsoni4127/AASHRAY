@@ -117,7 +117,7 @@ export default function GardenDesigner() {
               {PLANT_PREFS.map(p => (
                 <button key={p} onClick={() => toggle(plantPrefs, setPlantPrefs, p)}
                   className={`text-xs py-1.5 px-3 rounded-full border transition-all ${plantPrefs.includes(p) ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'border-champagne/15 text-ivory/60 hover:border-champagne/30'}`}>
-                  🌿 {p}
+                  {p}
                 </button>
               ))}
             </div>

@@ -67,8 +67,8 @@ export default function SignInPage() {
 
           {!isConfigured && (
             <div className="mb-6 p-4 bg-champagne/10 border border-champagne/20 rounded-xl">
-              <p className="text-champagne text-sm font-medium mb-1">🔧 Development Mode</p>
-              <p className="text-ivory/60 text-xs">Supabase not configured. Enter any email/password to continue.</p>
+              <p className="text-champagne text-xs uppercase tracking-[0.16em] font-semibold mb-1">Local Preview Mode</p>
+              <p className="text-ivory/60 text-xs">Supabase not configured. Enter any email and password to open the studio.</p>
             </div>
           )}
 

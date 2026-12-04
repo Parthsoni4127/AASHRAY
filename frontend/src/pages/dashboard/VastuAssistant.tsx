@@ -4,14 +4,14 @@ import { Compass, Info, CheckCircle, AlertCircle } from 'lucide-react'
 
 const DIRECTIONS = ['North', 'North-East', 'East', 'South-East', 'South', 'South-West', 'West', 'North-West']
 const ROOM_LIST = [
-  { name: 'Main Entrance', icon: '🚪', ideal: ['North', 'North-East', 'East'], avoid: ['South', 'South-West'] },
-  { name: 'Living Room', icon: '🛋️', ideal: ['North', 'East', 'North-East'], avoid: ['South-West'] },
-  { name: 'Kitchen', icon: '🍳', ideal: ['South-East', 'East'], avoid: ['North-East', 'North', 'West'] },
-  { name: 'Master Bedroom', icon: '🛏️', ideal: ['South-West', 'South', 'West'], avoid: ['North-East', 'East'] },
-  { name: 'Bathroom', icon: '🚿', ideal: ['West', 'North-West', 'South'], avoid: ['North-East', 'East', 'South-East'] },
-  { name: 'Prayer Room', icon: '🪔', ideal: ['North-East', 'East', 'North'], avoid: ['South', 'West', 'South-West'] },
-  { name: 'Study/Office', icon: '📚', ideal: ['North', 'East', 'North-East'], avoid: ['South', 'West'] },
-  { name: 'Staircase', icon: '🪜', ideal: ['South', 'West', 'South-West'], avoid: ['North-East', 'Centre'] },
+  { name: 'Main Entrance', code: '01', ideal: ['North', 'North-East', 'East'], avoid: ['South', 'South-West'] },
+  { name: 'Living Room', code: '02', ideal: ['North', 'East', 'North-East'], avoid: ['South-West'] },
+  { name: 'Kitchen', code: '03', ideal: ['South-East', 'East'], avoid: ['North-East', 'North', 'West'] },
+  { name: 'Master Bedroom', code: '04', ideal: ['South-West', 'South', 'West'], avoid: ['North-East', 'East'] },
+  { name: 'Bathroom', code: '05', ideal: ['West', 'North-West', 'South'], avoid: ['North-East', 'East', 'South-East'] },
+  { name: 'Prayer Room', code: '06', ideal: ['North-East', 'East', 'North'], avoid: ['South', 'West', 'South-West'] },
+  { name: 'Study/Office', code: '07', ideal: ['North', 'East', 'North-East'], avoid: ['South', 'West'] },
+  { name: 'Staircase', code: '08', ideal: ['South', 'West', 'South-West'], avoid: ['North-East', 'Centre'] },
 ]
 
 export default function VastuAssistant() {
@@ -96,7 +96,7 @@ export default function VastuAssistant() {
             <h4 className="text-sm font-semibold text-ivory/60 uppercase tracking-wide pt-2">Room Directions (Optional)</h4>
             {ROOM_LIST.map(room => (
               <div key={room.name} className="flex items-center gap-3">
-                <span className="text-lg w-6">{room.icon}</span>
+                <span className="font-mono text-xs text-champagne/80 w-6">{room.code}</span>
                 <span className="text-sm text-ivory/70 flex-1">{room.name}</span>
                 <select
                   value={roomDirections[room.name] || ''}
@@ -132,7 +132,7 @@ export default function VastuAssistant() {
                     const score = getScore(room, dir)
                     return (
                       <div key={room.name} className={`flex items-start gap-3 p-4 rounded-xl border ${scoreColors[score]}`}>
-                        <span className="text-lg">{room.icon}</span>
+                        <span className="font-mono text-xs text-champagne mt-0.5">{room.code}</span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-sm font-semibold">{room.name}</span>

@@ -158,11 +158,11 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2.5"
+              className="inline-flex items-center gap-3"
             >
-              <span className="w-2 h-2 rounded-full bg-champagne animate-pulse" />
+              <span className="w-6 h-px bg-champagne" />
               <span className="text-[11px] uppercase tracking-[0.28em] text-ivory/80 font-medium">
-                AI Architecture &amp; Spatial Studio
+                Residential Architecture &amp; Spatial Practice
               </span>
             </motion.div>
             <motion.p
@@ -191,8 +191,8 @@ export default function HeroSection() {
                   Your Space. Your Style. Your Dream Home.
                 </p>
               </div>
-              <p className="text-[11px] uppercase tracking-[0.26em] text-ivory/65 font-medium mt-3">
-                Scroll down to watch the 3D concrete truck &amp; step inside
+              <p className="text-[11px] uppercase tracking-[0.26em] text-ivory/60 font-medium mt-3">
+                Scroll to enter the studio
               </p>
             </motion.div>
           </div>
@@ -226,16 +226,16 @@ export default function HeroSection() {
               </button>
             </motion.div>
 
-            {/* Quick Stats */}
+            {/* Disciplines Summary */}
             <div className="hidden md:flex items-center gap-8 text-right lg:pr-56">
               <div>
-                <div className="font-display text-xl font-bold text-ivory">10,000+</div>
-                <div className="text-[10px] uppercase tracking-[0.22em] text-ivory/55">Spaces Designed</div>
+                <div className="font-display text-sm font-bold tracking-[0.18em] text-ivory uppercase">01 — Spatial</div>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-ivory/55 mt-0.5">Interiors &amp; Facades</div>
               </div>
               <div className="h-7 w-px bg-ivory/20" />
               <div>
-                <div className="font-display text-xl font-bold text-champagne">9 Styles</div>
-                <div className="text-[10px] uppercase tracking-[0.22em] text-ivory/55">AI Transformation</div>
+                <div className="font-display text-sm font-bold tracking-[0.18em] text-champagne uppercase">02 — Walkthrough</div>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-ivory/55 mt-0.5">Real-Time 3D Studio</div>
               </div>
             </div>
           </div>

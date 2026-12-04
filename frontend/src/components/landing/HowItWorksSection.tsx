@@ -1,55 +1,96 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
-import { Upload, Wand2, Eye, Download } from 'lucide-react'
+import { Upload, Compass, Box, FileText } from 'lucide-react'
 
-const steps = [
-  { step: '01', icon: Upload, title: 'Upload Your Space', description: 'Share photos or videos of your current home, room, or property. Our AI understands your existing space and identifies transformation opportunities.', color: 'text-champagne' },
-  { step: '02', icon: Wand2, title: 'Describe Your Vision', description: 'Tell us your design preferences, style inspiration, and requirements. Our AI crafts a personalized design plan tailored to your taste.', color: 'text-blue-400' },
-  { step: '03', icon: Eye, title: 'Visualize the Transformation', description: 'See stunning AI-generated concepts that reimagine your space. Explore different styles, layouts, and configurations instantly.', color: 'text-emerald-400' },
-  { step: '04', icon: Download, title: 'Get Your Design Guide', description: 'Receive a comprehensive design package with material specs, color palettes, furniture recommendations, and contractor-ready notes.', color: 'text-purple-400' },
+const disciplines = [
+  {
+    step: '01',
+    icon: Upload,
+    title: 'Site & Photo Brief',
+    description:
+      'Submit existing room photographs, site dimensions, and architectural references to establish context and natural light conditions.',
+  },
+  {
+    step: '02',
+    icon: Compass,
+    title: 'Spatial Direction',
+    description:
+      'Define architectural character—from Minimalist and Japandi to Contemporary Indian—paired with Vastu directional alignment.',
+  },
+  {
+    step: '03',
+    icon: Box,
+    title: 'Interactive 3D Study',
+    description:
+      'Inspect room flow through an openable 3D cutaway walkthrough, adjusting finishes, curtains, lighting, and custom cabinetry live.',
+  },
+  {
+    step: '04',
+    icon: FileText,
+    title: 'Material Specification',
+    description:
+      'Export cohesive stone, timber, flooring, and lighting notes organized cleanly for review with your architect or contractor.',
+  },
 ]
 
 export default function HowItWorksSection() {
   const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
+  const isInView = useInView(ref, { once: true, margin: '-80px' })
 
   return (
-    <section id="how-it-works" className="py-24 lg:py-32 bg-forest-green/20" ref={ref}>
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+    <section id="how-it-works" className="py-24 lg:py-32 bg-deep-green border-t border-champagne/15" ref={ref}>
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-20"
+          transition={{ duration: 0.7 }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14"
         >
-          <span className="text-sm text-champagne font-semibold tracking-widest uppercase mb-4 block">The Process</span>
-          <h2 className="text-4xl md:text-5xl font-bold text-ivory mb-6">How Aashray Works</h2>
-          <p className="text-ivory/60 text-xl max-w-2xl mx-auto leading-relaxed">
-            From upload to dream home in minutes. Our AI-powered platform makes professional architectural design accessible to everyone.
+          <div>
+            <span className="text-[11px] text-champagne font-semibold tracking-[0.28em] uppercase mb-3 block">
+              [04] Methodology
+            </span>
+            <h2 className="leading-[0.95]">
+              <span className="block font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-ivory uppercase tracking-tight">
+                DESIGN PROCESS,
+              </span>
+              <span className="block font-editorial italic text-4xl sm:text-5xl lg:text-6xl text-champagne mt-1">
+                four quiet stages.
+              </span>
+            </h2>
+          </div>
+          <p className="text-ivory/65 text-sm sm:text-base max-w-md leading-relaxed">
+            A structured architectural workflow bridging initial site intuition, material exploration, and spatial verification.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {steps.map((step, i) => (
-            <motion.div
-              key={step.step}
-              initial={{ opacity: 0, y: 50 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: i * 0.15, duration: 0.6 }}
-              className="relative group"
-            >
-              <div className="bg-glass border border-champagne/10 hover:border-champagne/25 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2">
-                <div className="flex items-start justify-between mb-6">
-                  <div className={`w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center ${step.color}`}>
-                    <step.icon size={24} />
-                  </div>
-                  <span className="text-5xl font-bold text-ivory/5">{step.step}</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-champagne/20 divide-y md:divide-y-0 md:divide-x divide-champagne/20">
+          {disciplines.map((item, i) => {
+            const Icon = item.icon
+            return (
+              <motion.div
+                key={item.step}
+                initial={{ opacity: 0, y: 24 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ delay: i * 0.1, duration: 0.6 }}
+                className="p-8 sm:p-9 bg-transparent hover:bg-forest-green/25 transition-colors duration-300 flex flex-col justify-between gap-10"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs tracking-[0.2em] text-champagne font-semibold">
+                    [{item.step}]
+                  </span>
+                  <Icon size={19} className="text-champagne/80" />
                 </div>
-                <h3 className="text-xl font-semibold text-ivory mb-3">{step.title}</h3>
-                <p className="text-ivory/50 leading-relaxed text-sm">{step.description}</p>
-              </div>
-            </motion.div>
-          ))}
+
+                <div>
+                  <h3 className="font-display text-lg font-bold text-ivory tracking-wide mb-3">
+                    {item.title}
+                  </h3>
+                  <p className="text-ivory/60 leading-relaxed text-sm">{item.description}</p>
+                </div>
+              </motion.div>
+            )
+          })}
         </div>
       </div>
     </section>

@@ -67,13 +67,17 @@ export default function DashboardSidebar({ collapsed, onToggle }: Props) {
       {/* Bottom */}
       {!collapsed && (
         <div className="p-4 border-t border-champagne/10">
-          <div className="bg-champagne/10 rounded-lg p-3">
-            <p className="text-xs text-champagne font-semibold mb-1">AI Credits</p>
-            <div className="w-full bg-white/10 rounded-full h-1.5">
-              <div className="bg-champagne h-1.5 rounded-full" style={{ width: '65%' }} />
-            </div>
-            <p className="text-xs text-ivory/50 mt-1">65 / 100 requests</p>
-          </div>
+          <Link
+            to="/dashboard/viewer"
+            className="block bg-white/5 hover:bg-champagne/10 border border-champagne/15 rounded-xl p-3 transition-colors"
+          >
+            <p className="text-[11px] uppercase tracking-[0.2em] text-champagne font-semibold mb-1">
+              Studio Workspace
+            </p>
+            <p className="text-xs text-ivory/55">
+              Open interactive 3D residence &amp; spatial customizer →
+            </p>
+          </Link>
         </div>
       )}
     </div>

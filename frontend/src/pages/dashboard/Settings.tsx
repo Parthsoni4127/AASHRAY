@@ -81,8 +81,8 @@ export default function Settings() {
           {saved ? 'Saved!' : 'Save Changes'}
         </button>
         {!isConfigured && (
-          <p className="text-xs text-champagne/60">
-            🔧 Dev Mode — changes are not persisted. Configure Supabase to enable full profile management.
+          <p className="text-xs text-champagne/70">
+            Local Preview Mode — configure Supabase in frontend/.env to sync profile changes to the cloud.
           </p>
         )}
       </motion.div>
@@ -156,16 +156,16 @@ export default function Settings() {
           <div className="flex justify-between items-center py-2 border-b border-champagne/5">
             <span className="text-ivory/60 text-sm">Authentication</span>
             <span className={`text-xs px-3 py-1 rounded-full ${isConfigured ? 'bg-emerald-500/20 text-emerald-300' : 'bg-champagne/20 text-champagne'}`}>
-              {isConfigured ? '✓ Supabase Active' : '⚙ Dev Mode'}
+              {isConfigured ? 'Supabase Active' : 'Local Preview'}
             </span>
           </div>
           <div className="flex justify-between items-center py-2 border-b border-champagne/5">
             <span className="text-ivory/60 text-sm">Account Type</span>
-            <span className="text-sm text-ivory">Free Plan</span>
+            <span className="text-sm text-ivory">Studio Access</span>
           </div>
           <div className="flex justify-between items-center py-2 border-b border-champagne/5">
-            <span className="text-ivory/60 text-sm">AI Credits</span>
-            <span className="text-sm text-champagne">65 / 100</span>
+            <span className="text-ivory/60 text-sm">3D Engine</span>
+            <span className="text-sm text-champagne">Interactive WebGL</span>
           </div>
           <div className="flex justify-between items-center py-2">
             <span className="text-ivory/60 text-sm">Member Since</span>
